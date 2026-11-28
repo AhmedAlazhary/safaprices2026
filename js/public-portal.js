@@ -9,7 +9,7 @@ const priceFields = {
   container40ft: 'حاوية 40 قدم',
   two20ft: '2 حاوية 20 قدم'
 };
-const state = { destinations: [], selectedDestination: null, map: null, egyptBounds: null, markers: [], markerById: new Map() };
+const state = { destinations: [], selectedDestination: null, map: null, egyptBounds: null, markerEntries: [], markerLayer: null, markerById: new Map() };
 const money = new Intl.NumberFormat('ar-EG', { style: 'currency', currency: 'EGP', maximumFractionDigits: 0 });
 const containerLabels = priceFields;
 
@@ -120,7 +120,7 @@ function showDestinationOnMap(destination) {
     return;
   }
   $('#mapSelectionStatus').textContent = `موقع ${destination.name} ظاهر على الخريطة.`;
-  state.map.setView([destination.lat, destination.lng], Math.max(state.map.getZoom(), 10));
+  state.map.setView([destination.lat, destination.lng], Math.max(state.map.getZoom(), 13));
   marker.openPopup();
 }
 
@@ -148,12 +148,71 @@ function searchPublishedDestination() {
 
 function destinationPopup(destination) {
   const content = document.createElement('div'); content.className = 'map-popup';
+  const image = document.createElement('img');
+  image.className = 'map-popup-image';
+  image.src = 'pictures/map%20icon.png';
+  image.alt = '';
+  image.width = 88;
+  image.height = 81;
   const title = document.createElement('strong'); title.textContent = destination.name;
+  const prices = document.createElement('div'); prices.className = 'map-popup-prices';
+  for (const [field, label] of Object.entries(priceFields)) {
+    const row = document.createElement('div');
+    const priceLabel = document.createElement('span'); priceLabel.textContent = label;
+    const price = document.createElement('b'); price.textContent = money.format(Number(destination[field]));
+    row.append(priceLabel, price);
+    prices.append(row);
+  }
   const action = document.createElement('button'); action.type = 'button'; action.textContent = 'احسب السعر';
   action.addEventListener('click', () => {
     selectDestination(destination, { scrollToCalculator: true });
   });
-  content.append(title, action); return content;
+  content.append(image, title, prices, action); return content;
+}
+
+function renderDestinationMarkers() {
+  const { map, markerLayer, markerEntries } = state;
+  if (!map || !markerLayer) return;
+  markerLayer.clearLayers();
+  const zoom = map.getZoom();
+  if (zoom >= 12) {
+    markerEntries.forEach(({ marker }) => markerLayer.addLayer(marker));
+    return;
+  }
+
+  const remaining = new Set(markerEntries);
+  const projected = new Map(markerEntries.map((entry) => [entry, map.project(entry.marker.getLatLng(), zoom)]));
+  while (remaining.size) {
+    const seed = remaining.values().next().value;
+    remaining.delete(seed);
+    const origin = projected.get(seed);
+    const nearby = [seed];
+    for (const entry of [...remaining]) {
+      const point = projected.get(entry);
+      if (Math.hypot(point.x - origin.x, point.y - origin.y) <= 48) {
+        nearby.push(entry);
+        remaining.delete(entry);
+      }
+    }
+    if (nearby.length === 1) {
+      markerLayer.addLayer(seed.marker);
+      continue;
+    }
+    const groupBounds = L.latLngBounds(nearby.map(({ marker }) => marker.getLatLng()));
+    const clusterIcon = L.divIcon({
+      className: 'safatrans-marker-cluster',
+      html: `<span>${nearby.length}</span>`,
+      iconSize: [48, 48],
+      iconAnchor: [24, 24]
+    });
+    const cluster = L.marker(groupBounds.getCenter(), {
+      icon: clusterIcon,
+      title: `${nearby.length} وجهات قريبة`,
+      keyboard: true
+    });
+    cluster.on('click', () => map.fitBounds(groupBounds, { padding: [42, 42], maxZoom: 12 }));
+    markerLayer.addLayer(cluster);
+  }
 }
 
 async function initializeMap(destinations) {
@@ -169,14 +228,25 @@ async function initializeMap(destinations) {
   const boundary = await response.json();
   state.egyptBounds = L.geoJSON(boundary).getBounds();
   map.fitBounds(state.egyptBounds, { padding: [18, 18] });
+  state.markerLayer = L.layerGroup().addTo(map);
+  const destinationIcon = L.icon({
+    iconUrl: 'pictures/map-icon-marker.png',
+    iconSize: [64, 59],
+    iconAnchor: [32, 51],
+    popupAnchor: [0, -50],
+    className: 'safatrans-destination-icon'
+  });
   for (const destination of destinations) {
     if (!Number.isFinite(destination.lat) || !Number.isFinite(destination.lng)) continue;
-    const marker = L.marker([destination.lat, destination.lng]).bindPopup(destinationPopup(destination)).addTo(map);
+    const marker = L.marker([destination.lat, destination.lng], { icon: destinationIcon, title: destination.name, alt: '' })
+      .bindPopup(destinationPopup(destination), { maxWidth: 290, minWidth: 250, className: 'safatrans-map-popup' });
     marker.on('click', () => selectDestination(destination));
-    state.markers.push(marker);
+    state.markerEntries.push({ destination, marker });
     state.markerById.set(destination.destinationId, marker);
   }
-  $('#mapEmptyMessage').hidden = state.markers.length > 0;
+  map.on('zoomend moveend', renderDestinationMarkers);
+  renderDestinationMarkers();
+  $('#mapEmptyMessage').hidden = state.markerEntries.length > 0;
   showDestinationOnMap(state.selectedDestination);
 }
 
