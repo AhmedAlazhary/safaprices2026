@@ -2,7 +2,6 @@ import {
   auth, db, onAuthStateChanged, signOut, doc, getDoc, getDocs,
   collection, query, orderBy, limit, serverTimestamp, runTransaction
 } from '../firebase-config.js';
-import { createPublicPriceRelease, validatePublicPriceRelease } from './public-price-schema.mjs';
 
 const ADMIN_EMAILS = new Set([
   'ahmed@safatrans.com', 'hesham@safatrans.com',
@@ -253,13 +252,13 @@ function renderRelease() {
   const published = state.activeRelease;
   const pill = $('#draftStatus');
   if (!published) {
-    $('#publishedStatus').textContent = 'لم يُولّد ملف أسعار بعد';
-    $('#releaseSummary').textContent = 'لم يُولّد ملف JSON بعد. راجع المسودة ثم أنشئ إصدارًا للتنزيل.';
+    $('#publishedStatus').textContent = 'لا توجد أسعار منشورة بعد';
+    $('#releaseSummary').textContent = 'لا يوجد إصدار منشور. احفظ المسودة ثم انشرها للعملاء عند اعتمادها.';
     pill.classList.remove('is-published');
     return;
   }
-  $('#publishedStatus').textContent = `آخر JSON مولّد: ${published.version} · ${formatDate(published.publishedAt)}`;
-  $('#releaseSummary').textContent = `آخر إصدار JSON مولّد ${published.version} · ${published.currency || 'EGP'} · ${formatDate(published.publishedAt)}. راجع الملف المنزّل وأضفه إلى assets/data/client-prices.json لنشره.`;
+  $('#publishedStatus').textContent = `آخر إصدار منشور: ${published.version} · ${formatDate(published.publishedAt)}`;
+  $('#releaseSummary').textContent = `الإصدار ${published.version} منشور مباشرة للعملاء عبر Firestore · ${published.currency || 'EGP'} · ${formatDate(published.publishedAt)}.`;
   pill.classList.add('is-published');
 }
 
@@ -271,7 +270,7 @@ function renderHistory() {
     const row = document.createElement('div'); row.className = 'version-item';
     const copy = document.createElement('div'); copy.className = 'version-title';
     const title = document.createElement('strong');
-    title.textContent = `الإصدار ${Number(version.version) || '—'} ${state.activeRelease?.activeVersionId === version.id ? '· آخر JSON مولّد' : ''}`;
+    title.textContent = `الإصدار ${Number(version.version) || '—'} ${state.activeRelease?.activeVersionId === version.id ? '· النشط للعملاء' : ''}`;
     const detail = document.createElement('span');
     detail.textContent = `${formatDate(version.createdAt)} · ${version.destinationCount} وجهة · ${version.createdByLabel || version.createdBy || 'مستخدم'}`;
     copy.append(title, detail);
@@ -411,12 +410,12 @@ async function publishRelease() {
     const versionId = doc(collection(db, 'clientPriceVersionMeta')).id;
     const metaRef = doc(db, 'clientPriceVersionMeta', versionId);
     const draftDestinationsRef = collection(db, 'clientPriceDrafts', 'current', 'destinations');
-    const publicRelease = await runTransaction(db, async (transaction) => {
+    const publishedVersion = await runTransaction(db, async (transaction) => {
       const controlSnapshot = await transaction.get(controlRef);
       const draftSnapshot = await transaction.get(draftRef);
       const currentVersion = controlSnapshot.exists() ? Number(controlSnapshot.data().version) : 0;
       if (currentVersion !== Number(state.activeRelease?.version || 0)) {
-        throw new Error('نُشر إصدار أحدث بعد تحميل الصفحة. أعد تحميل البيانات وراجع المسودة قبل التوليد.');
+        throw new Error('نُشر إصدار أحدث بعد تحميل الصفحة. أعد تحميل البيانات وراجع المسودة قبل النشر.');
       }
       const currentUpdatedAt = draftSnapshot.exists() ? draftSnapshot.data().updatedAt : null;
       const baseline = state.baselineDraftTimestamp;
@@ -428,10 +427,6 @@ async function publishRelease() {
         throw new Error('المسودة مبنية على إصدار أقدم من الإصدار الحالي. أعد تحميلها وراجع التغييرات.');
       }
       const version = currentVersion + 1;
-      const publishedAt = new Date().toISOString();
-      const release = createPublicPriceRelease(state.rows, { version, publishedAt });
-      const releaseErrors = validatePublicPriceRelease(release);
-      if (releaseErrors.length) throw new Error(`ملف JSON غير صالح: ${releaseErrors.slice(0, 4).join(' ')}`);
       const draftDocuments = await Promise.all(state.rows.map((row) => transaction.get(doc(draftDestinationsRef, row.destinationId))));
       for (let index = 0; index < draftDocuments.length; index++) {
         if (!draftDocuments[index].exists()) throw new Error('توجد وجهة لم تُحفظ في المسودة. احفظ المسودة ثم أعد المحاولة.');
@@ -450,8 +445,10 @@ async function publishRelease() {
       const stamp = serverTimestamp();
       for (const row of state.rows) {
         const destinationRef = doc(db, 'clientPriceVersions', versionId, 'destinations', row.destinationId);
+        const publicDestinationRef = doc(db, 'publicClientPriceVersions', versionId, 'destinations', row.destinationId);
         const publicDestination = rowToPublic(row, version);
         transaction.set(destinationRef, publicDestination);
+        transaction.set(publicDestinationRef, publicDestination);
       }
       transaction.set(metaRef, {
         version, createdAt: stamp, createdBy: state.user.uid,
@@ -465,30 +462,24 @@ async function publishRelease() {
         activeVersionId: versionId, version, currency: 'EGP', publishedAt: stamp
       });
       transaction.set(doc(collection(db, 'clientPriceAudit')), {
-        action: 'json_generated', createdAt: stamp, createdBy: state.user.uid,
+        action: 'published', createdAt: stamp, createdBy: state.user.uid,
         createdByEmail: state.user.email || '',
         version, rowCount: state.rows.length
       });
-      return release;
+      return version;
     });
-    const jsonErrors = validatePublicPriceRelease(publicRelease);
-    if (jsonErrors.length) throw new Error(`رفض فحص JSON: ${jsonErrors.join(' ')}`);
-    downloadPublicJson(publicRelease);
     state.restoringFrom = null;
-    await loadData();
-    showMessage(`تم توليد ملف JSON للإصدار ${publicRelease.version} وتنزيله. أضفه للمستودع بعد المراجعة كي يظهر للعملاء.`);
+    try {
+      await loadData();
+    } catch (refreshError) {
+      console.error('Prices were published but editor refresh failed', refreshError);
+      showMessage(`تم نشر الإصدار ${publishedVersion} بنجاح، لكن تعذر تحديث لوحة الإدارة. أعد تحميل الصفحة.`, 'error');
+      return;
+    }
+    showMessage(`تم نشر الأسعار للعملاء بنجاح · الإصدار ${publishedVersion}. أصبحت متاحة مباشرة من Firestore.`);
   } catch (error) {
-    showMessage(error.message || 'تعذر النشر. لم يتغير مؤشر الإصدار النشط.', 'error');
+    showMessage(error.message || 'تعذر نشر الأسعار. لم يتغير مؤشر الإصدار النشط.', 'error');
   } finally { setBusy(false); renderRows(); }
-}
-
-function downloadPublicJson(release) {
-  const blob = new Blob([`${JSON.stringify(release, null, 2)}\n`], { type: 'application/json;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url; anchor.download = `client-prices-v${String(release.version).padStart(4, '0')}.json`;
-  anchor.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 async function exportDraftExcel() {
@@ -933,7 +924,7 @@ function bindEvents() {
   $('#closePreviewButton').addEventListener('click', () => $('#previewDialog').close());
   $('#publishButton').addEventListener('click', () => {
     if (!canEdit()) return;
-    $('#publishDialogSummary').textContent = `سيُحفظ إصدار داخلي ويُنزّل ملف JSON يضم ${state.rows.length} وجهة بعملة EGP. لن تتغير صفحة العملاء حتى تراجع الملف وتضيفه إلى المستودع وتنشره.`;
+    $('#publishDialogSummary').textContent = `سيتم نشر ${state.rows.length} وجهة بعملة EGP في مجموعة العملاء العامة، وتفعيل هذا الإصدار بعد التحقق من المسودة المحفوظة.`;
     $('#publishDialog').showModal();
   });
   $('#publishDialog').addEventListener('close', () => { if ($('#publishDialog').returnValue === 'confirm') publishRelease(); });

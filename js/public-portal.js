@@ -1,6 +1,7 @@
 import { validatePublicPriceRelease } from './public-price-schema.mjs';
 import { WHATSAPP_CONTACTS } from './public-portal-config.mjs';
 import { calculateQuote, createWhatsAppQuoteUrl } from './public-price-calculator.mjs';
+import { db, doc, getDoc, getDocs, collection, query, orderBy } from '../firebase-config.js';
 
 const $ = (selector) => document.querySelector(selector);
 const priceFields = {
@@ -146,24 +147,50 @@ async function initializeMap(destinations) {
 async function loadPublishedPrices() {
   let destinations = [];
   try {
-    const response = await fetch('assets/data/client-prices.json', { cache: 'no-store' });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const release = await response.json();
-    const errors = validatePublicPriceRelease(release, { allowEmptyBootstrap: true });
-    if (errors.length) throw new Error(errors.join(' '));
-    if (release.version === 0) {
+    const controlSnapshot = await getDoc(doc(db, 'clientPriceControl', 'current'));
+    if (!controlSnapshot.exists() || !controlSnapshot.data().activeVersionId) {
       state.destinations = []; renderDestinationOptions();
-      setPriceState('لا يوجد ملف أسعار منشور بعد. تواصل مع المكتب لمعرفة التفاصيل.');
+      setPriceState('لا توجد أسعار منشورة حاليًا. تواصل مع المكتب لمعرفة التفاصيل.');
     } else {
-      destinations = release.destinations.slice().sort((a, b) => a.name.localeCompare(b.name, 'ar-EG'));
+      const control = controlSnapshot.data();
+      const version = Number(control.version);
+      if (!Number.isInteger(version) || version < 1) throw new Error('مؤشر الإصدار المنشور غير صالح.');
+      const snapshot = await getDocs(query(
+        collection(db, 'publicClientPriceVersions', control.activeVersionId, 'destinations'),
+        orderBy('name')
+      ));
+      destinations = snapshot.docs.map((item) => {
+        const source = item.data();
+        if (source.destinationId !== item.id) throw new Error('معرّف إحدى الوجهات لا يطابق مسارها.');
+        if (Number(source.version) !== version) throw new Error('رقم إصدار إحدى الوجهات لا يطابق الإصدار النشط.');
+        const destination = {
+          destinationId: item.id,
+          name: source.name,
+          light8t20ft: source.light8t20ft,
+          container40ft: source.container40ft,
+          two20ft: source.two20ft,
+          currency: source.currency
+        };
+        if ('lat' in source || 'lng' in source) { destination.lat = source.lat; destination.lng = source.lng; }
+        return destination;
+      });
+      const publishedAt = typeof control.publishedAt === 'string'
+        ? control.publishedAt
+        : control.publishedAt?.toDate?.().toISOString();
+      const release = {
+        schemaVersion: 1, version, publishedAt,
+        currency: control.currency, destinations
+      };
+      const errors = validatePublicPriceRelease(release);
+      if (errors.length) throw new Error(errors.join(' '));
       state.destinations = destinations;
       renderDestinationOptions();
-      setPriceState(`الأسعار المنشورة · الإصدار ${release.version} · ${new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium' }).format(new Date(release.publishedAt))}`);
+      setPriceState(`الأسعار المنشورة · الإصدار ${version} · ${new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium' }).format(new Date(publishedAt))}`);
     }
   } catch (error) {
     console.error('Public prices could not be loaded', error);
     state.destinations = []; renderDestinationOptions();
-    setPriceState(`تعذر تحميل ملف الأسعار: ${error.message || 'خطأ غير معروف'}. يمكنك التواصل مع المكتب هاتفيًا.`, true);
+    setPriceState(`تعذر تحميل الأسعار المنشورة من Firestore: ${error.code || error.message || 'خطأ غير معروف'}. يمكنك التواصل مع المكتب هاتفيًا.`, true);
   }
   try { await initializeMap(destinations); }
   catch (mapError) {
