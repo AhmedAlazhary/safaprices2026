@@ -37,10 +37,8 @@
         </div>
         <div class="hero-assurance"><span class="assurance-line"></span><span>وجهات محددة · تواصل مباشر · أسعار تقديرية</span></div>
       </div>
-      <div class="hero-visual reveal" aria-label="شاحنة نقل حاويات على الطريق">
-        <img class="hero-photo" src="pictures/inland.jpg" alt="مشهد من خدمات النقل البري" fetchpriority="high">
-        <div class="hero-photo-shade"></div>
-        <div class="hero-photo-caption"><span class="caption-dot"></span><span>نقل بري داخل مصر</span></div>
+      <div class="hero-visual reveal" aria-label="هوية SAFATRANS وخدمات النقل">
+        <img class="hero-photo" src="pictures/SAFATRANS Global Logistics Banner-3.png" alt="شعار SAFATRANS ومشهد شاحنة نقل بري" fetchpriority="high" decoding="async">
       </div>
       <div class="hero-scroll" aria-hidden="true"><span></span> اكتشف المزيد</div>
     </section>
@@ -57,6 +55,10 @@
       <div class="service-grid">
         <article class="service-card reveal"><span class="service-icon icon-road" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M17 5 10 43M31 5l7 38M24 9v7m0 7v7m0 7v5"/></svg></span><span class="service-number">01</span><h3>النقل البري</h3><p>خدمة نقل بري للوجهات المتاحة في حاسبة الأسعار.</p></article>
       </div>
+      <div class="brand-campaigns" aria-label="صور وهوية SAFATRANS">
+        <figure class="brand-campaign reveal"><img src="pictures/SAFATRANS Global Logistics Showcase-1.png" alt="القوة في النقل والثقة في الوصول، نقل بري للحاويات بخبرة وسرعة واحترافية" loading="lazy" decoding="async"></figure>
+        <figure class="brand-campaign reveal"><img src="pictures/SAFATRANS Global Logistics Banner-2.png" alt="نقل بري احترافي مع أسعار واضحة وسرعة في الخدمة وأمان وموثوقية" loading="lazy" decoding="async"></figure>
+      </div>
     </section>
 
     <section class="section destinations-section" id="destinations" aria-labelledby="destinationsTitle">
@@ -67,9 +69,16 @@
       <div class="map-card reveal">
         <div id="egyptMap" class="egypt-map" role="application" aria-label="خريطة مصر التفاعلية"></div>
         <div class="map-overlay map-title"><span class="map-pin-symbol" aria-hidden="true">⌖</span><span>وجهات SAFATRANS</span></div>
+        <div class="map-tools" role="search" aria-label="البحث في وجهات SAFATRANS">
+          <label class="visually-hidden" for="mapDestinationSearch">ابحث عن وجهة منشورة</label>
+          <input id="mapDestinationSearch" type="search" list="publishedDestinationOptions" placeholder="ابحث عن وجهة منشورة" autocomplete="off">
+          <datalist id="publishedDestinationOptions"></datalist>
+          <button id="mapSearchButton" type="button">اعرض الوجهة</button>
+          <button id="mapResetButton" class="map-reset-button" type="button">عرض مصر</button>
+        </div>
         <div id="mapEmptyMessage" class="map-empty-message" hidden>لا توجد إحداثيات معتمدة للوجهات المنشورة حتى الآن. يمكنك اختيارها من حاسبة الأسعار.</div>
         <div id="mapSelectionStatus" class="map-selection-status" role="status" aria-live="polite">اختر وجهة من الحاسبة أو علامة على الخريطة.</div>
-        <div class="map-caption"><span>جمهورية مصر العربية</span><span class="map-attribution">حدود جغرافية عامة · Natural Earth</span></div>
+        <div class="map-caption"><span>جمهورية مصر العربية</span><span class="map-attribution">الخرائط © OpenStreetMap</span></div>
       </div>
     </section>
 
@@ -114,13 +123,12 @@
 
     <section class="contact-section section" id="contact" aria-labelledby="contactTitle">
       <div class="contact-card reveal">
-        <div class="contact-copy"><p class="eyebrow">تواصل معنا</p><h2 id="contactTitle">نحن هنا<br><em>لمساعدتك</em></h2><p>للتأكد من توفر الخدمة أو تفاصيل السعر، تواصل مباشرة مع المكتب.</p><a class="button button-orange" href="tel:+201555541485">اتصل بالمكتب <span aria-hidden="true">↗</span></a></div>
+        <div class="contact-copy"><p class="eyebrow">تواصل معنا</p><h2 id="contactTitle">نحن هنا<br><em>لمساعدتك</em></h2><p>للتأكد من توفر الخدمة أو تفاصيل السعر، تواصل مباشرة مع المكتب.</p><a class="button button-orange" href="https://wa.me/201220417513" target="_blank" rel="noopener">تواصل عبر WhatsApp <span aria-hidden="true">↗</span></a></div>
         <div class="contact-details">
-          <div><span>الهاتف المحمول</span><a href="tel:+201555541485" dir="ltr">+20 1555541485</a></div>
+          <div><span>WhatsApp الأساسي</span><a id="primaryWhatsAppLink" href="https://wa.me/201220417513" target="_blank" rel="noopener" dir="ltr"><span id="primaryWhatsAppNumber">+20 122 041 7513</span></a></div>
           <div><span>الهاتف الأرضي</span><a href="tel:+2034842651" dir="ltr">+20 3 4842651</a></div>
           <div><span>العنوان الظاهر بالموقع</span><strong>5 بحري بك البن · الإسكندرية، مصر</strong></div>
           <div><span>البريد الإلكتروني</span><a href="mailto:omar_sabry11@yahoo.com" dir="ltr">omar_sabry11@yahoo.com</a></div>
-          <div><span>WhatsApp الأساسي</span><a id="primaryWhatsAppLink" href="#contact" target="_blank" rel="noopener" dir="ltr"><span id="primaryWhatsAppNumber"></span></a></div>
           <div><span>WhatsApp احتياطي</span><a id="backupWhatsAppLink" href="#contact" target="_blank" rel="noopener" dir="ltr"><span id="backupWhatsAppNumber"></span></a></div>
         </div>
       </div>

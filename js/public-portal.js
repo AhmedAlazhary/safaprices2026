@@ -9,7 +9,7 @@ const priceFields = {
   container40ft: 'حاوية 40 قدم',
   two20ft: '2 حاوية 20 قدم'
 };
-const state = { destinations: [], selectedDestination: null, map: null, markers: [], markerById: new Map() };
+const state = { destinations: [], selectedDestination: null, map: null, egyptBounds: null, markers: [], markerById: new Map() };
 const money = new Intl.NumberFormat('ar-EG', { style: 'currency', currency: 'EGP', maximumFractionDigits: 0 });
 const containerLabels = priceFields;
 
@@ -52,7 +52,12 @@ function setPriceState(message, error = false) {
 
 function renderDestinationOptions() {
   const select = $('#destinationSelect'); select.replaceChildren(new Option('اختر الوجهة', ''));
+  const suggestions = $('#publishedDestinationOptions');
+  if (suggestions) suggestions.replaceChildren();
   for (const destination of state.destinations) select.add(new Option(destination.name, destination.destinationId));
+  if (suggestions) {
+    for (const destination of state.destinations) suggestions.append(new Option(destination.name, destination.name));
+  }
   select.disabled = state.destinations.length === 0;
   if (!state.destinations.length) {
     select.replaceChildren(new Option('لا توجد وجهات منشورة حاليًا', ''));
@@ -106,13 +111,39 @@ function showDestinationOnMap(destination) {
     return;
   }
   const marker = state.markerById.get(destination.destinationId);
-  if (!marker || !Number.isFinite(destination.lat) || !Number.isFinite(destination.lng)) {
+  if (!Number.isFinite(destination.lat) || !Number.isFinite(destination.lng)) {
     $('#mapSelectionStatus').textContent = `${destination.name}: لا توجد إحداثيات معتمدة لعرضها على الخريطة.`;
     return;
   }
+  if (!state.map || !marker) {
+    $('#mapSelectionStatus').textContent = `جارٍ إعداد موقع ${destination.name} على الخريطة.`;
+    return;
+  }
   $('#mapSelectionStatus').textContent = `موقع ${destination.name} ظاهر على الخريطة.`;
-  state.map.setView([destination.lat, destination.lng], Math.max(state.map.getZoom(), 8));
+  state.map.setView([destination.lat, destination.lng], Math.max(state.map.getZoom(), 10));
   marker.openPopup();
+}
+
+function normalizeDestinationName(value) {
+  return String(value || '').normalize('NFKD').replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').trim().toLocaleLowerCase('ar');
+}
+
+function searchPublishedDestination() {
+  const query = normalizeDestinationName($('#mapDestinationSearch').value);
+  if (!query) return;
+  const destination = state.destinations.find((item) => normalizeDestinationName(item.name) === query)
+    || state.destinations.find((item) => normalizeDestinationName(item.name).includes(query));
+  if (!destination) {
+    $('#mapSelectionStatus').textContent = 'لم نعثر على وجهة منشورة بهذا الاسم.';
+    return;
+  }
+  if (!Number.isFinite(destination.lat) || !Number.isFinite(destination.lng)) {
+    $('#mapSelectionStatus').textContent = `${destination.name}: لا توجد إحداثيات معتمدة لعرضها على الخريطة.`;
+    selectDestination(destination);
+    return;
+  }
+  selectDestination(destination);
 }
 
 function destinationPopup(destination) {
@@ -126,13 +157,18 @@ function destinationPopup(destination) {
 }
 
 async function initializeMap(destinations) {
-  const map = L.map('egyptMap', { zoomControl: true, scrollWheelZoom: false, attributionControl: true });
+  const map = L.map('egyptMap', { zoomControl: false, scrollWheelZoom: true, attributionControl: true });
+  L.control.zoom({ position: 'bottomleft' }).addTo(map);
   state.map = map;
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+  }).addTo(map);
   const response = await fetch('assets/maps/egypt.geojson');
   if (!response.ok) throw new Error('تعذر تحميل خريطة مصر.');
   const boundary = await response.json();
-  const country = L.geoJSON(boundary, { style: { color: '#d9702b', weight: 2, fillColor: '#102b47', fillOpacity: 0.08 } }).addTo(map);
-  map.fitBounds(country.getBounds(), { padding: [18, 18] });
+  state.egyptBounds = L.geoJSON(boundary).getBounds();
+  map.fitBounds(state.egyptBounds, { padding: [18, 18] });
   for (const destination of destinations) {
     if (!Number.isFinite(destination.lat) || !Number.isFinite(destination.lng)) continue;
     const marker = L.marker([destination.lat, destination.lng]).bindPopup(destinationPopup(destination)).addTo(map);
@@ -206,4 +242,14 @@ $('#whatsAppButton').addEventListener('click', sendWhatsAppRequest);
 for (const id of ['destinationSelect', 'containerSelect', 'quantityInput']) $(`#${id}`).addEventListener('input', updateEstimate);
 $('#decreaseQuantity').addEventListener('click', () => { $('#quantityInput').stepDown(); updateEstimate(); });
 $('#increaseQuantity').addEventListener('click', () => { $('#quantityInput').stepUp(); updateEstimate(); });
+$('#mapSearchButton').addEventListener('click', searchPublishedDestination);
+$('#mapDestinationSearch').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') { event.preventDefault(); searchPublishedDestination(); }
+});
+$('#mapResetButton').addEventListener('click', () => {
+  if (!state.map) return;
+  if (!state.egyptBounds) return;
+  state.map.fitBounds(state.egyptBounds, { padding: [18, 18] });
+  $('#mapSelectionStatus').textContent = 'عُرض نطاق جمهورية مصر العربية.';
+});
 loadPublishedPrices();

@@ -47,9 +47,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .text-action span { display: inline-block; margin-right: 5px; color: var(--orange); }
 .hero-assurance { display: flex; align-items: center; gap: 12px; margin-top: 45px; color: #7a8794; font-size: .75rem; }
 .assurance-line { width: 34px; height: 1px; background: #c8d1d9; }
-.hero-visual { position: relative; min-height: 448px; height: min(55vw, 560px); isolation: isolate; border-radius: 18px 140px 18px 18px; overflow: hidden; background: linear-gradient(135deg,#102b47,#1d476c); box-shadow: 20px 30px 70px rgba(9,31,52,.24); }
-.hero-visual::before { content: ""; position: absolute; z-index: 2; inset: 14px; border: 1px solid rgba(255,255,255,.21); border-radius: 12px 132px 12px 12px; pointer-events: none; }
-.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; object-position: 55% 52%; }
+.hero-visual { position: relative; min-height: 0; height: auto; aspect-ratio: 2.83 / 1; isolation: isolate; border-radius: 16px; overflow: hidden; background: #0b223a; box-shadow: 20px 30px 70px rgba(9,31,52,.2); }
+.hero-visual::before { content: none; }
+.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; }
 .hero-photo-shade { position: absolute; inset: 0; background: linear-gradient(90deg,rgba(8,27,46,.12),transparent 60%),linear-gradient(0deg,rgba(7,24,41,.54),transparent 34%); }
 .hero-photo-caption { position: absolute; z-index: 3; bottom: 30px; right: 32px; display: flex; align-items: center; gap: 9px; color: #fff; font-size: .82rem; font-weight: 700; }
 .caption-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 5px rgba(229,107,47,.23); }
@@ -76,10 +76,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .service-number { position: absolute; top: 27px; left: 25px; color: #b9c2cb; font-size: .8rem; font-weight: 800; }
 .service-card h3 { margin: 23px 0 7px; color: var(--navy); font-size: 1.15rem; }
 .service-card p { max-width: 290px; margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.85; }
+.brand-campaigns { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 25px; }
+.brand-campaign { display: grid; place-items: center; overflow: hidden; margin: 0; border: 1px solid #dce5e9; border-radius: 15px; background: #0b223a; box-shadow: 0 12px 32px rgba(11,35,58,.1); }
+.brand-campaign img { display: block; width: 100%; height: auto; object-fit: contain; }
 
 .destinations-section { padding-block: 35px 108px; }
 .map-card { position: relative; overflow: hidden; min-height: 430px; border: 1px solid #dfe6e8; border-radius: 18px; background: linear-gradient(145deg,#edf4f2,#f7f8f6); box-shadow: var(--shadow); }
-.map-selection-status { position: absolute; z-index: 500; inset-inline-start: 16px; bottom: 52px; max-width: min(390px, calc(100% - 32px)); padding: 8px 12px; border: 1px solid rgba(16,43,71,.12); border-radius: 9px; color: var(--navy); background: rgba(255,255,255,.94); box-shadow: 0 4px 18px rgba(12,35,57,.1); font-size: .8rem; }
+.map-selection-status { position: absolute; z-index: 500; inset-inline-start: 16px; bottom: 88px; max-width: min(390px, calc(100% - 32px)); padding: 8px 12px; border: 1px solid rgba(16,43,71,.12); border-radius: 9px; color: var(--navy); background: rgba(255,255,255,.94); box-shadow: 0 4px 18px rgba(12,35,57,.1); font-size: .8rem; }
 .egypt-map { width: 100%; height: 480px; background: radial-gradient(ellipse at 52% 50%,rgba(22,141,131,.08),transparent 48%); }
 .leaflet-container { background: transparent; font: inherit; }
 .leaflet-control-zoom a { color: var(--navy) !important; border-color: #e0e7e9 !important; }
@@ -92,6 +95,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .map-overlay { position: absolute; z-index: 500; top: 20px; right: 20px; }
 .map-title { display: flex; align-items: center; gap: 9px; padding: 10px 13px; color: var(--navy); border: 1px solid rgba(255,255,255,.8); border-radius: 10px; background: rgba(255,255,255,.9); box-shadow: 0 7px 22px rgba(17,51,70,.1); font-size: .8rem; font-weight: 800; }
 .map-pin-symbol { color: var(--orange); font-size: 1.25rem; }
+.map-tools { position: absolute; z-index: 500; top: 20px; left: 20px; display: flex; flex-wrap: wrap; gap: 7px; width: min(440px, calc(100% - 250px)); padding: 8px; border: 1px solid rgba(16,43,71,.1); border-radius: 12px; background: rgba(255,255,255,.96); box-shadow: 0 7px 22px rgba(17,51,70,.12); }
+.map-tools input { flex: 1 1 150px; min-width: 0; min-height: 38px; padding: 7px 10px; border: 1px solid #dce4e8; border-radius: 8px; color: var(--ink); background: #fff; font-size: .8rem; }
+.map-tools button { min-height: 38px; padding: 7px 10px; border: 0; border-radius: 8px; color: #fff; background: var(--orange); cursor: pointer; font-size: .75rem; font-weight: 800; }
+.map-tools .map-reset-button { color: var(--navy); background: #edf2f4; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .map-empty-message { position: absolute; z-index: 500; left: 50%; top: 50%; width: min(440px, calc(100% - 30px)); padding: 13px 16px; color: #627282; border: 1px solid rgba(255,255,255,.8); border-radius: 11px; background: rgba(255,255,255,.92); text-align: center; font-size: .84rem; transform: translate(-50%,-50%); }
 .map-caption { position: absolute; z-index: 500; bottom: 13px; right: 15px; left: 15px; display: flex; justify-content: space-between; color: #728192; font-size: .68rem; pointer-events: none; }
 .map-attribution { opacity: .8; }
@@ -164,7 +172,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .menu-toggle span { display: block; height: 2px; background: var(--navy); }
   .header-cta { grid-column: 1 / -1; justify-self: stretch; justify-content: center; }
   .hero-section { grid-template-columns: .85fr 1.15fr; gap: 28px; padding-inline: 32px; }
-  .hero-visual { min-height: 390px; }
+  .hero-visual { min-height: 0; }
   .calculator-card { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 700px) {
@@ -178,9 +186,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .hero-description { margin-top: 14px; font-size: .93rem; }
   .hero-actions { gap: 16px; margin-top: 22px; }
   .hero-assurance { margin-top: 23px; font-size: .68rem; }
-  .hero-visual { min-height: 270px; height: 63vw; max-height: 405px; border-radius: 12px 76px 12px 12px; }
-  .hero-visual::before { inset: 9px; border-radius: 8px 68px 8px 8px; }
-  .hero-photo-caption { right: 20px; bottom: 20px; }
+  .hero-visual { min-height: 0; height: auto; aspect-ratio: 2 / 1; border-radius: 12px; }
+  .hero-photo-caption { display: none; }
   .hero-stamp { top: 19px; left: 18px; transform: scale(.82); transform-origin: top left; }
   .hero-scroll { display: none; }
   .trust-strip { justify-content: flex-start; gap: 11px; overflow: auto; padding: 13px 16px; font-size: .7rem; white-space: nowrap; }
@@ -189,12 +196,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .section-heading { align-items: flex-start; flex-direction: column; gap: 12px; margin-bottom: 25px; }
   .section-heading > p { width: 100%; font-size: .87rem; }
   .service-grid { grid-template-columns: 1fr; gap: 11px; }
+  .brand-campaigns { grid-template-columns: 1fr; gap: 12px; margin-top: 16px; }
   .service-card { min-height: 0; padding: 20px; }
   .service-card h3 { margin-top: 15px; }
   .destinations-section { padding-block: 8px 73px; }
   .map-card { min-height: 350px; border-radius: 14px; }
   .egypt-map { height: 360px; }
   .map-title { top: 12px; right: 12px; }
+  .map-tools { top: 60px; left: 10px; width: calc(100% - 20px); padding: 6px; }
+  .map-tools input { flex-basis: 100%; }
+  .map-tools button { flex: 1; }
+  .map-selection-status { bottom: 88px; }
   .map-caption { flex-direction: column; gap: 0; bottom: 9px; }
   .calculator-section { padding-block: 66px 73px; }
   .calculator-heading { text-align: right; }
