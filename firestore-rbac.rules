@@ -58,6 +58,11 @@ service cloud.firestore {
         get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.get('pages', {}).get('client_prices', '') == 'view');
     }
 
+    function isActiveClientPriceVersion(versionId) {
+      return exists(/databases/$(database)/documents/clientPriceControl/current) &&
+        get(/databases/$(database)/documents/clientPriceControl/current).data.activeVersionId == versionId;
+    }
+
     function hasValidCoordinates(data) {
       return (
         !data.keys().hasAny(['lat', 'lng']) &&
@@ -385,15 +390,31 @@ service cloud.firestore {
     }
 
     match /clientPriceVersions/{versionId}/destinations/{destinationId} {
-      // All Firestore price history is private; customers read the static JSON file.
+      // Private immutable history for authorized SAFATRANS staff.
       allow get, list: canViewClientPrices();
       allow create: canManageClientPrices() &&
         validPublicClientPrice(request.resource.data, destinationId);
       allow update, delete: false;
     }
 
+    match /publicClientPriceVersions/{versionId}/destinations/{destinationId} {
+      // Anonymous customers can read only the active, allow-listed release.
+      allow get, list: isActiveClientPriceVersion(versionId);
+      allow create: canManageClientPrices() &&
+        validPublicClientPrice(request.resource.data, destinationId);
+      allow update, delete: false;
+    }
+
     match /clientPriceControl/{controlId} {
-      allow get: canViewClientPrices() && controlId == 'current';
+      allow get: controlId == 'current' && (
+        !exists(/databases/$(database)/documents/clientPriceControl/current) || (
+          resource.data.keys().hasAll(['activeVersionId', 'version', 'currency', 'publishedAt']) &&
+          resource.data.keys().hasOnly(['activeVersionId', 'version', 'currency', 'publishedAt']) &&
+          resource.data.activeVersionId is string &&
+          resource.data.version is int && resource.data.version >= 0 &&
+          resource.data.currency == 'EGP' && resource.data.publishedAt is timestamp
+        )
+      );
       allow list: false;
       allow create: controlId == 'current' && canManageClientPrices() &&
         request.resource.data.keys().hasOnly([

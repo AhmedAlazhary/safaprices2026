@@ -1,9 +1,9 @@
 # Customer price release workflow
 
-The customer portal reads only `assets/data/client-prices.json`. It does not
-connect to Firestore. Keep drafts, audit events, and version history in the
-internal Firestore collections; never place those records or source workbook
-columns such as market price or commission in the public JSON.
+The customer portal reads only the active version under
+`publicClientPriceVersions/{versionId}/destinations`. It never reads drafts or
+internal workbook columns such as market price or commission. Drafts and
+version history remain in private Firestore collections.
 
 ## Preparing a release
 
@@ -13,16 +13,14 @@ columns such as market price or commission in the public JSON.
 2. Review the full destination and price list. Import map coordinates only as
    candidates, explicitly approve each place match, and confirm the coordinate
    source before saving the draft.
-3. Save the draft, preview it, then generate the public JSON. The editor also
-   records an immutable internal Firestore version and audit event.
-4. Review the downloaded `client-prices-vNNNN.json`. It contains only the
-   allow-listed public schema validated by `js/public-price-schema.mjs`.
-5. Replace `assets/data/client-prices.json` with the reviewed file in a code
-   change, review that diff, and publish the site through the repository's
-   normal reviewed workflow. The admin editor never uploads or publishes this
-   file automatically and holds no repository token.
+3. Save the draft and preview it.
+4. Press **نشر الأسعار للعملاء** and confirm. A transaction checks the draft
+   revision and current version, writes the sanitized destination fields to
+   both private version history and `publicClientPriceVersions/{versionId}`,
+   then updates `clientPriceControl/current` to activate that version.
+5. The public portal reads the control document and then only the active public
+   destination collection. No JSON or repository update is required.
 
-Until that reviewed file change is made, customer prices remain unchanged.
-The checked-in file is an empty bootstrap so no unapproved workbook prices are
-public by default. Firestore rules in this repository are local source only;
-they have not been deployed. Public visitors have no Firestore read grant.
+Older public versions remain immutable and become unreadable to customers once
+the active pointer moves. Firestore rules in this repository are local source
+only; they have not been deployed.
