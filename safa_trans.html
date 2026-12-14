@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAFATRANS – الصفا ترانس | النقل البري ونقل الحاويات</title>
+    
+    <!-- خطوط عربية واضحة وعصرية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- مكتبة أيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        tajawal: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        safa: {
+                            orange: '#F15A24',
+                            orangeGlow: '#FF6B35',
+                            green: '#2E9E4B',
+                            greenDark: '#237D3B',
+                            blue: '#29ABE2',
+                            blueDark: '#1C8BB8',
+                            charcoal: '#1E242B',
+                            dark: '#0F1318',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #0F1318;
+            color: #FFFFFF;
+            overflow-x: hidden;
+        }
+
+        /* 1. حركة التكبير والتحريك البطيء للخلفيات (Ken Burns Effect) */
+        @keyframes kenBurns {
+            0% {
+                transform: scale(1) translate(0, 0);
+            }
+            50% {
+                transform: scale(1.12) translate(-1.5%, -1%);
+            }
+            100% {
+                transform: scale(1) translate(0, 0);
+            }
+        }
+        .animate-ken-burns {
+            animation: kenBurns 22s ease-in-out infinite;
+        }
+
+        /* 2. حركة الشريط المتحرك (Marquee Ticker) */
+        @keyframes marqueeRTL {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(50%); }
+        }
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            animation: marqueeRTL 28s linear infinite;
+        }
+        .marquee-track:hover {
+            animation-play-state: paused;
+        }
+
+        /* 3. حركة نبض وتوهج الحدود */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(241, 90, 36, 0.35); }
+            50% { box-shadow: 0 0 38px rgba(41, 171, 226, 0.55); }
+        }
+        .glow-pulse {
+            animation: pulseGlow 4s ease-in-out infinite;
+        }
+
+        /* 4. حركة الشاحنة على المسار */
+        @keyframes truckDrive {
+            0% { right: -10%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { right: 105%; opacity: 0; }
+        }
+        .animate-truck-drive {
+            animation: truckDrive 14s linear infinite;
+        }
+
+        /* 5. حركات الظهور عند التمرير (Scroll Reveal) */
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.92);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-scale.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* 6. بطاقات بتأثير إمالة ثلاثي الأبعاد مع الحفاظ على حدة النص */
+        .tilt-card {
+            transform-style: preserve-3d;
+            transition: transform 0.25s ease-out, box-shadow 0.3s ease;
+        }
+        .tilt-card:hover {
+            box-shadow: 0 25px 50px -12px rgba(41, 171, 226, 0.25);
+        }
+
+        /* 7. الجزيئات الضوئية العائمة */
+        @keyframes floatParticle {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0.35; }
+            50% { transform: translateY(-28px) translateX(15px); opacity: 0.85; }
+        }
+        .particle {
+            animation: floatParticle 6s ease-in-out infinite;
+        }
+
+        /* شريط التقدم العلوي */
+        #scroll-bar {
+            background: linear-gradient(90deg, #F15A24, #2E9E4B, #29ABE2);
+        }
+
+        /* تحسين شكل شريط التمرير */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0F1318; }
+        ::-webkit-scrollbar-thumb { background: #29ABE2; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #F15A24; }
+    </style>
+</head>
+<body class="antialiased selection:bg-safa-orange selection:text-white">
+
+    <!-- مؤشر تقدم القراءة العلوي -->
+    <div id="scroll-bar" class="fixed top-0 right-0 h-1.5 z-50 transition-all duration-150" style="width: 0%;"></div>
+
+    <!-- الشريط العلوي (Navbar) -->
+    <header id="navbar" class="fixed top-0 w-full z-40 transition-all duration-300 bg-safa-dark/85 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20 sm:h-24">
+                
+                <!-- الشعار المرسوم بدقة (SAFA TRANS SVG) -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="bg-white px-3 py-1.5 rounded-2xl shadow-lg w-36 sm:w-44 transition-transform duration-300 group-hover:scale-105">
+                        <img src="logo.png" alt="شعار SAFATRANS" class="w-full h-auto">
+                    </div>
+                </a>
+
+                <!-- روابط القائمة للكمبيوتر -->
+                <nav class="hidden lg:flex items-center gap-8 font-bold text-slate-200 text-base">
+                    <a href="#hero" class="hover:text-safa-orange transition-colors py-2">الرئيسية</a>
+                    <a href="#why-safa" class="hover:text-safa-blue transition-colors py-2">لماذا الصفا ترانس !!!</a>
+                    <a href="#fleet-gallery" class="hover:text-safa-green transition-colors py-2">أسطول نقل الحاويات</a>
+                    <a href="#stats" class="hover:text-safa-blue transition-colors py-2">إنجازاتنا</a>
+                    <a href="#order-now" class="hover:text-safa-orange transition-colors py-2">اطلب نقلة الآن</a>
+                </nav>
+
+                <!-- زر طلب نقلة سريع -->
+                <div class="hidden sm:flex items-center gap-3">
+                    <a href="#order-now" class="bg-gradient-to-l from-safa-orange to-safa-orangeGlow hover:scale-105 text-white font-extrabold px-6 py-3 rounded-xl shadow-lg shadow-safa-orange/30 transition-all duration-300 flex items-center gap-2">
+                        <i class="fa-solid fa-truck-fast"></i>
+                        <span>اطلب نقلة حاويات الآن</span>
+                    </a>
+                </div>
+
+                <!-- زر الموبايل -->
+                <button id="mobile-toggle" aria-label="القائمة" class="lg:hidden p-3 rounded-xl bg-white/10 text-white hover:bg-safa-orange transition-colors">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- قائمة الموبايل -->
+        <div id="mobile-drawer" class="hidden lg:hidden bg-safa-charcoal border-b border-white/10 px-4 pt-3 pb-6 space-y-2 font-bold">
+            <a href="#hero" class="drawer-link block px-4 py-3 rounded-xl hover:bg-white/10 text-white">الرئيسية</a>
+            <a href="#why-safa" class="drawer-link block px-4 py-3 rounded-xl hover:bg-white/10 text-safa-orange">لماذا الصفا ترانس !!!</a>
+            <a href="#fleet-gallery" class="drawer-link block px-4 py-3 rounded-xl hover:bg-white/10 text-white">أسطول نقل الحاويات</a>
+            <a href="#stats" class="drawer-link block px-4 py-3 rounded-xl hover:bg-white/10 text-white">إنجازاتنا</a>
+            <a href="#order-now" class="drawer-link block px-4 py-3 rounded-xl bg-safa-orange text-white text-center mt-2">اطلب نقلة حاويات الآن</a>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- 1. القسم الرئيسي المتحرك (Dynamic Hero Section)           -->
+    <!-- ========================================================= -->
+    <section id="hero" class="relative min-h-screen flex items-center pt-28 pb-20 overflow-hidden">
+        
+        <!-- خلفية صور متحركة (Ken Burns Container Terminal & Trucks) -->
+        <div class="absolute inset-0 z-0 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=2000&q=85" 
+                 onerror="this.src='https://placehold.co/1920x1080/1E242B/29ABE2?text=SAFA+TRANS+Container+Transport'"
+                 alt="ميناء الحاويات وشاحنات النقل" 
+                 class="w-full h-full object-cover animate-ken-burns opacity-45">
+            <!-- تدرج لوني داكن يحافظ على وضوح النصوص بنسبة 100% -->
+            <div class="absolute inset-0 bg-gradient-to-l from-safa-dark via-safa-dark/85 to-safa-charcoal/70"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-safa-dark via-transparent to-safa-dark/60"></div>
+        </div>
+
+        <!-- جزيئات ضوئية متحركة في الخلفية -->
+        <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+            <span class="particle absolute top-1/4 right-1/4 w-3 h-3 rounded-full bg-safa-orange blur-[1px]"></span>
+            <span class="particle absolute top-1/3 left-1/3 w-4 h-4 rounded-full bg-safa-blue blur-[2px]" style="animation-delay: 1.5s;"></span>
+            <span class="particle absolute bottom-1/3 right-1/3 w-2.5 h-2.5 rounded-full bg-safa-green blur-[1px]" style="animation-delay: 3s;"></span>
+            <span class="particle absolute top-2/3 left-1/4 w-3.5 h-3.5 rounded-full bg-safa-orange blur-[2px]" style="animation-delay: 4.5s;"></span>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- النصوص والأزرار (يمين) -->
+                <div class="lg:col-span-7 space-y-7 text-center lg:text-right">
+                    
+                    <div class="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white font-bold text-sm sm:text-base shadow-lg">
+                        <span class="w-3 h-3 rounded-full bg-safa-green animate-ping"></span>
+                        <span>النقل البري ونقل الحاويات — SAFATRANS</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-[1.2] tracking-tight">
+                        SAFATRANS – الصفا ترانس
+                        <span class="block mt-3 text-transparent bg-clip-text bg-gradient-to-l from-safa-orange via-safa-blue to-safa-green">
+                            الخبرة • الثقة • الأمان
+                        </span>
+                    </h1>
+
+                    <p class="text-slate-200 text-lg sm:text-xl leading-relaxed max-w-2xl mx-auto lg:mx-0 font-tajawal font-medium">
+                        نقدم خدمات النقل البري ونقل الحاويات من الموانئ ومواقع التحميل إلى وجهات العملاء، مع تنسيق تفاصيل النقلة والتواصل المباشر لتحديد الخدمة المناسبة.
+                    </p>
+
+                    <!-- أزرار الحركة الرئيسية -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="#order-now" class="glow-pulse w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-l from-safa-orange to-safa-orangeGlow text-white font-black text-lg hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-truck-moving text-xl"></i>
+                            <span>اطلب نقلة حاويات الآن</span>
+                        </a>
+                        <a href="https://ahmedalazhary.github.io/safaprices2026/public-portal.html" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/20 font-bold text-lg transition-all duration-300 flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-tags text-safa-blue"></i>
+                            <span>تعرّف على أسعار النقل</span>
+                        </a>
+                        <a href="#why-safa" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/20 font-bold text-lg transition-all duration-300 flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-shield-halved text-safa-green"></i>
+                            <span>لماذا الصفا ترانس؟</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- بطاقة تفاعلية متحركة تعرض الشعار والضمانات (يسار) -->
+                <div class="lg:col-span-5">
+                    <div class="tilt-card bg-safa-charcoal/90 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-white/15 shadow-2xl relative overflow-hidden">
+                        <!-- شريط ألوان الهوية أعلى البطاقة -->
+                        <div class="absolute top-0 right-0 left-0 h-2 bg-gradient-to-l from-safa-orange via-safa-green to-safa-blue"></div>
+
+                        <!-- الشعار الكبير داخل البطاقة -->
+                        <div class="bg-white rounded-2xl p-5 mb-6 shadow-inner flex items-center justify-center">
+                            <img src="logo.png" alt="شعار SAFATRANS" class="w-64 sm:w-72 h-auto">
+                        </div>
+
+                        <!-- مسار متحرك لشاحنة حاويات -->
+                        <div class="bg-safa-dark/90 rounded-2xl p-4 border border-white/10 mb-5 relative overflow-hidden">
+                            <div class="flex justify-between items-center text-xs font-bold text-slate-300 mb-3">
+                                <span><i class="fa-solid fa-anchor text-safa-orange ml-1"></i> كافة الموانئ المصرية</span>
+                                <span class="text-safa-green flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-safa-green animate-ping"></span>
+                                    تنسيق ومتابعة تفاصيل النقل
+                                </span>
+                            </div>
+                            <!-- الطريق والشاحنة المتحركة -->
+                            <div class="relative h-10 flex items-center">
+                                <div class="w-full h-1 bg-slate-700 rounded-full relative">
+                                    <div class="w-full h-full border-b-2 border-dashed border-safa-blue/60"></div>
+                                </div>
+                                <div class="animate-truck-drive absolute top-0 text-safa-orange text-2xl drop-shadow-[0_0_8px_rgba(241,90,36,0.8)]">
+                                    <i class="fa-solid fa-truck-moving"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- مقاسات الحاويات المتاحة -->
+                        <div class="grid grid-cols-3 gap-2.5 text-center font-extrabold">
+                            <div class="bg-white/5 hover:bg-safa-orange/20 border border-white/10 rounded-xl py-3 transition-colors">
+                                <span class="text-safa-orange text-lg block">20 قدم</span>
+                                <span class="text-[11px] text-slate-300">حاوية قياسية</span>
+                            </div>
+                            <div class="bg-white/5 hover:bg-safa-blue/20 border border-white/10 rounded-xl py-3 transition-colors">
+                                <span class="text-safa-blue text-lg block">40 قدم</span>
+                                <span class="text-[11px] text-slate-300">حاوية كبيرة</span>
+                            </div>
+                            <div class="bg-white/5 hover:bg-safa-green/20 border border-white/10 rounded-xl py-3 transition-colors">
+                                <span class="text-safa-green text-lg block">2×20 قدم</span>
+                                <span class="text-[11px] text-slate-300">نقل مزدوج</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 2. شريط إخباري متحرك للمزايا (Animated Marquee Ticker)     -->
+    <!-- ========================================================= -->
+    <div class="bg-gradient-to-l from-safa-orange via-safa-charcoal to-safa-blue py-3.5 border-y border-white/15 overflow-hidden relative z-20 shadow-xl">
+        <div class="marquee-track flex items-center gap-12 text-white font-extrabold text-base sm:text-lg">
+            <!-- المجموعة الأولى -->
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-container-storage text-safa-orange"></i> نقل حاويات 20 قدم</span>
+            <span class="text-white/40">★</span>
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-truck-ramp-box text-safa-green"></i> نقل حاويات 40 قدم و 2×20 قدم</span>
+            <span class="text-white/40">★</span>
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-satellite-dish text-safa-blue"></i> التواصل لمتابعة تفاصيل النقلة</span>
+            <span class="text-white/40">★</span>
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-warehouse text-safa-orange"></i> جراج لحفظ البضائع المنقولة</span>
+            <span class="text-white/40">★</span>
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-clock text-safa-green"></i> تنسيق مواعيد التحميل والتسليم مع العميل</span>
+            <span class="text-white/40">★</span>
+            <!-- المجموعة الثانية (مكررة لاستمرارية الحركة بدون انقطاع) -->
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-container-storage text-safa-orange"></i> نقل حاويات 20 قدم</span>
+            <span class="text-white/40">★</span>
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-truck-ramp-box text-safa-green"></i> نقل حاويات 40 قدم و 2×20 قدم</span>
+            <span class="text-white/40">★</span>
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-satellite-dish text-safa-blue"></i> التواصل لمتابعة تفاصيل النقلة</span>
+            <span class="text-white/40">★</span>
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-warehouse text-safa-orange"></i> جراج لحفظ البضائع المنقولة</span>
+            <span class="text-white/40">★</span>
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-clock text-safa-green"></i> تنسيق مواعيد التحميل والتسليم مع العميل</span>
+            <span class="text-white/40">★</span>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 3. قسم "لماذا الصفا ترانس !!!" بالنص الحرفي من الصورة       -->
+    <!-- ========================================================= -->
+    <section id="why-safa" class="py-24 relative overflow-hidden bg-safa-dark">
+        
+        <!-- خلفية صورة ميناء وحاويات تتحرك بهدوء مع طبقة عزل تحفظ وضوح الكلام -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=2000&q=80" 
+                 onerror="this.src='https://placehold.co/1920x1080/0F1318/2E9E4B?text=SAFA+TRANS'"
+                 alt="حاويات شحن" 
+                 class="w-full h-full object-cover animate-ken-burns opacity-15">
+            <div class="absolute inset-0 bg-gradient-to-b from-safa-dark via-safa-dark/90 to-safa-dark"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            
+            <!-- العنوان الحرفي من الصورة -->
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal-up">
+                <span class="inline-block px-5 py-2 rounded-full bg-safa-orange/15 border border-safa-orange/30 text-safa-orange font-extrabold text-sm mb-4">
+                    SAFATRANS – الصفا ترانس — SAFA TRANS
+                </span>
+                <h2 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white mb-5">
+                    لماذا <span class="text-safa-orange">الصفا ترانس</span> !!!
+                </h2>
+                <div class="w-32 h-1.5 mx-auto rounded-full bg-gradient-to-l from-safa-orange via-safa-green to-safa-blue"></div>
+            </div>
+
+            <!-- البطاقات الثلاث بالنص الحرفي الواضح -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- البطاقة 1: الخبرة -->
+                <div class="reveal-up tilt-card bg-safa-charcoal/95 backdrop-blur-md rounded-3xl p-8 sm:p-9 border-2 border-safa-orange/40 hover:border-safa-orange relative overflow-hidden group">
+                    <div class="absolute -top-12 -left-12 w-36 h-36 bg-safa-orange/15 rounded-full blur-2xl group-hover:bg-safa-orange/30 transition-all"></div>
+                    
+                    <div class="flex items-center gap-4 mb-7">
+                        <div class="w-16 h-16 rounded-2xl bg-safa-orange text-white flex items-center justify-center text-3xl shadow-lg shadow-safa-orange/40 group-hover:rotate-6 transition-transform">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <h3 class="text-3xl font-black text-safa-orange">الخبرة</h3>
+                    </div>
+
+                    <ul class="space-y-5 text-white text-lg font-bold leading-relaxed">
+                        <li class="flex items-start gap-3.5 bg-white/5 p-4 rounded-2xl border border-white/5">
+                            <span class="w-7 h-7 rounded-full bg-safa-orange text-white flex items-center justify-center shrink-0 mt-0.5 text-sm">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                            <span>خدمات النقل البري ونقل الحاويات وفق احتياجات كل نقلة</span>
+                        </li>
+                        <li class="flex items-start gap-3.5 bg-white/5 p-4 rounded-2xl border border-white/5">
+                            <span class="w-7 h-7 rounded-full bg-safa-orange text-white flex items-center justify-center shrink-0 mt-0.5 text-sm">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                            <span>تنسيق مباشر لتفاصيل التحميل والتفريغ والوجهة</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- البطاقة 2: الثقة -->
+                <div class="reveal-up tilt-card bg-safa-charcoal/95 backdrop-blur-md rounded-3xl p-8 sm:p-9 border-2 border-safa-blue/40 hover:border-safa-blue relative overflow-hidden group" style="transition-delay: 120ms;">
+                    <div class="absolute -top-12 -left-12 w-36 h-36 bg-safa-blue/15 rounded-full blur-2xl group-hover:bg-safa-blue/30 transition-all"></div>
+                    
+                    <div class="flex items-center gap-4 mb-7">
+                        <div class="w-16 h-16 rounded-2xl bg-safa-blue text-white flex items-center justify-center text-3xl shadow-lg shadow-safa-blue/40 group-hover:rotate-6 transition-transform">
+                            <i class="fa-solid fa-handshake"></i>
+                        </div>
+                        <h3 class="text-3xl font-black text-safa-blue">الثقة</h3>
+                    </div>
+
+                    <ul class="space-y-4 text-white text-lg font-bold leading-relaxed">
+                        <li class="flex items-start gap-3.5 bg-white/5 p-4 rounded-2xl border border-white/5">
+                            <span class="w-7 h-7 rounded-full bg-safa-blue text-white flex items-center justify-center shrink-0 mt-0.5 text-sm">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                            <span>الالتزام بمواعيد التحميل حسب رغبة العميل</span>
+                        </li>
+                        <li class="flex items-start gap-3.5 bg-white/5 p-4 rounded-2xl border border-white/5">
+                            <span class="w-7 h-7 rounded-full bg-safa-blue text-white flex items-center justify-center shrink-0 mt-0.5 text-sm">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                            <span>الالتزام بمواعيد تسليم البضائع المنقولة</span>
+                        </li>
+                        <li class="flex items-start gap-3.5 bg-white/5 p-4 rounded-2xl border border-white/5">
+                            <span class="w-7 h-7 rounded-full bg-safa-blue text-white flex items-center justify-center shrink-0 mt-0.5 text-sm">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                            <span>العناية بتفاصيل الشحنة والتنسيق على متطلبات النقل قبل التحرك</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- البطاقة 3: الأمان -->
+                <div class="reveal-up tilt-card bg-safa-charcoal/95 backdrop-blur-md rounded-3xl p-8 sm:p-9 border-2 border-safa-green/40 hover:border-safa-green relative overflow-hidden group" style="transition-delay: 240ms;">
+                    <div class="absolute -top-12 -left-12 w-36 h-36 bg-safa-green/15 rounded-full blur-2xl group-hover:bg-safa-green/30 transition-all"></div>
+                    
+                    <div class="flex items-center gap-4 mb-7">
+                        <div class="w-16 h-16 rounded-2xl bg-safa-green text-white flex items-center justify-center text-3xl shadow-lg shadow-safa-green/40 group-hover:rotate-6 transition-transform">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <h3 class="text-3xl font-black text-safa-green">الأمان</h3>
+                    </div>
+
+                    <ul class="space-y-4 text-white text-lg font-bold leading-relaxed">
+                        <li class="flex items-start gap-3.5 bg-white/5 p-4 rounded-2xl border border-white/5">
+                            <span class="w-7 h-7 rounded-full bg-safa-green text-white flex items-center justify-center shrink-0 mt-0.5 text-sm">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                            <span>جراج لحفظ البضائع المنقولة</span>
+                        </li>
+                        <li class="flex items-start gap-3.5 bg-white/5 p-4 rounded-2xl border border-white/5">
+                            <span class="w-7 h-7 rounded-full bg-safa-green text-white flex items-center justify-center shrink-0 mt-0.5 text-sm">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                            <span>التنسيق على نوع الخدمة واحتياجات النقلة قبل تأكيدها</span>
+                        </li>
+                        <li class="flex items-start gap-3.5 bg-white/5 p-4 rounded-2xl border border-white/5">
+                            <span class="w-7 h-7 rounded-full bg-safa-green text-white flex items-center justify-center shrink-0 mt-0.5 text-sm">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                            <span>التواصل مع العميل لتنسيق تفاصيل النقلة</span>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 4. معرض الصور التفاعلي لأسطول نقل الحاويات والتأمين        -->
+    <!-- ========================================================= -->
+    <section id="fleet-gallery" class="py-24 bg-safa-charcoal relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal-up">
+                <span class="inline-block px-4 py-1.5 rounded-full bg-safa-blue/15 text-safa-blue font-extrabold text-sm mb-3">
+                    إمكانيات SAFATRANS – الصفا ترانس
+                </span>
+                <h2 class="text-3xl sm:text-5xl font-black text-white mb-4">
+                    أسطول مجهز لنقل كافة الحاويات
+                </h2>
+                <p class="text-slate-300 text-lg font-tajawal">
+                    جاهزية تامة للتحرك الفوري من الموانئ والمصانع بأحدث الشاحنات وأنظمة الحماية والمتابعة.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- بطاقة صورة 1 -->
+                <div class="reveal-scale group relative h-80 sm:h-96 rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1200&q=85" 
+                         onerror="this.src='https://placehold.co/800x600/1E242B/F15A24?text=Container+Trucks'"
+                         alt="شاحنات نقل الحاويات" 
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-t from-safa-dark via-safa-dark/50 to-transparent"></div>
+                    <div class="absolute bottom-0 right-0 left-0 p-7 sm:p-8">
+                        <span class="inline-block px-3 py-1 rounded-lg bg-safa-orange text-white text-xs font-extrabold mb-2">
+                            20 قدم • 40 قدم • 2×20 قدم
+                        </span>
+                        <h3 class="text-2xl sm:text-3xl font-black text-white mb-2">نقل الحاويات من جميع الموانئ</h3>
+                        <p class="text-slate-200 text-sm sm:text-base font-tajawal">
+                            نقل الحاويات من موانئ الإسكندرية والدخيلة ودمياط والسخنة وبورسعيد إلى وجهات العملاء.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- بطاقة صورة 2 -->
+                <div class="reveal-scale group relative h-80 sm:h-96 rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=1200&q=85" 
+                         onerror="this.src='https://placehold.co/800x600/1E242B/29ABE2?text=Technical+Inspection'"
+                         alt="فحص السيارات والتتبع" 
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-t from-safa-dark via-safa-dark/50 to-transparent"></div>
+                    <div class="absolute bottom-0 right-0 left-0 p-7 sm:p-8">
+                        <span class="inline-block px-3 py-1 rounded-lg bg-safa-blue text-white text-xs font-extrabold mb-2">
+                            صيانة وفحص دوري شامل
+                        </span>
+                        <h3 class="text-2xl sm:text-3xl font-black text-white mb-2">تنسيق ومتابعة تفاصيل النقلة</h3>
+                        <p class="text-slate-200 text-sm sm:text-base font-tajawal">
+                            تحديد متطلبات النقل والتنسيق على تفاصيل السيارة والرحلة قبل تأكيد الطلب.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- بطاقة صورة 3 -->
+                <div class="reveal-scale group relative h-80 sm:h-96 rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=1200&q=85" 
+                         onerror="this.src='https://placehold.co/800x600/1E242B/2E9E4B?text=Secure+Garage'"
+                         alt="جراج حفظ البضائع" 
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-t from-safa-dark via-safa-dark/50 to-transparent"></div>
+                    <div class="absolute bottom-0 right-0 left-0 p-7 sm:p-8">
+                        <span class="inline-block px-3 py-1 rounded-lg bg-safa-green text-white text-xs font-extrabold mb-2">
+                            حماية وأمان كامل
+                        </span>
+                        <h3 class="text-2xl sm:text-3xl font-black text-white mb-2">جراج خاص لحفظ البضائع المنقولة</h3>
+                        <p class="text-slate-200 text-sm sm:text-base font-tajawal">
+                            تُنسق تفاصيل حفظ الشحنة وتسليمها وفق الخدمة المتفق عليها.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- بطاقة صورة 4 -->
+                <div class="reveal-scale group relative h-80 sm:h-96 rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1200&q=85" 
+                         onerror="this.src='https://placehold.co/800x600/1E242B/F15A24?text=Public+and+Private+Sector'"
+                         alt="نقل بضائع القطاع العام والخاص" 
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-t from-safa-dark via-safa-dark/50 to-transparent"></div>
+                    <div class="absolute bottom-0 right-0 left-0 p-7 sm:p-8">
+                        <span class="inline-block px-3 py-1 rounded-lg bg-safa-orange text-white text-xs font-extrabold mb-2">
+                            ثقة كبرى الشركات والمصانع
+                        </span>
+                        <h3 class="text-2xl sm:text-3xl font-black text-white mb-2">تعاقدات القطاع العام والخاص</h3>
+                        <p class="text-slate-200 text-sm sm:text-base font-tajawal">
+سابق خبرة في النقل البري ونقل الحاويات.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5. قسم الأرقام والإحصائيات المتحركة (Animated Counters)      -->
+    <!-- ========================================================= -->
+    <section id="stats" class="py-20 bg-gradient-to-l from-safa-dark via-safa-charcoal to-safa-dark border-y border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+                <div class="reveal-up bg-white/5 backdrop-blur-md rounded-3xl p-8 border border-safa-orange/30">
+                    <div class="text-4xl font-black text-safa-orange mb-2"><i class="fa-solid fa-truck"></i></div>
+                    <p class="text-white font-extrabold text-lg">النقل البري</p><span class="text-slate-400 text-xs">خدمات نقل للشحنات والبضائع</span>
+                </div>
+                <div class="reveal-up bg-white/5 backdrop-blur-md rounded-3xl p-8 border border-safa-blue/30" style="transition-delay: 100ms;">
+                    <div class="text-4xl font-black text-safa-blue mb-2"><i class="fa-solid fa-box"></i></div>
+                    <p class="text-white font-extrabold text-lg">نقل الحاويات</p><span class="text-slate-400 text-xs">تنسيق النقل حسب تفاصيل الطلب</span>
+                </div>
+                <div class="reveal-up bg-white/5 backdrop-blur-md rounded-3xl p-8 border border-safa-green/30" style="transition-delay: 200ms;">
+                    <div class="text-4xl font-black text-safa-green mb-2"><i class="fa-solid fa-route"></i></div>
+                    <p class="text-white font-extrabold text-lg">من الميناء إلى الوجهة</p><span class="text-slate-400 text-xs">تحديد مسار التحميل والتفريغ</span>
+                </div>
+                <div class="reveal-up bg-white/5 backdrop-blur-md rounded-3xl p-8 border border-white/20" style="transition-delay: 300ms;">
+                    <div class="text-4xl font-black text-white mb-2"><i class="fa-solid fa-headset"></i></div>
+                    <p class="text-white font-extrabold text-lg">تواصل مباشر</p><span class="text-slate-400 text-xs">للاستفسار وطلب تسعير النقلة</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 6. قسم طلب نقلة حاويات الآن (Interactive Quote & Order)      -->
+    <!-- ========================================================= -->
+    <section id="order-now" class="py-24 relative overflow-hidden bg-safa-dark">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(241,90,36,0.15),transparent_50%),radial-gradient(circle_at_bottom_left,rgba(41,171,226,0.15),transparent_50%)] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="bg-safa-charcoal/95 backdrop-blur-xl rounded-[2.5rem] p-6 sm:p-12 lg:p-14 border border-white/15 shadow-2xl">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    
+                    <!-- بيانات التواصل السريعة (يمين) -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <span class="inline-block px-4 py-1.5 rounded-full bg-safa-orange text-white font-extrabold text-sm">
+                            حجز فوري وتسعير سريع
+                        </span>
+                        <h2 class="text-3xl sm:text-4xl font-black text-white leading-tight">
+                            اطلب نقلة حاويات الآن مع <span class="text-safa-blue">الصفا ترانس</span>
+                        </h2>
+                        <p class="text-slate-300 font-tajawal text-lg leading-relaxed">
+                            أدخل بيانات الحاوية ومكان التحميل والتفريغ، وسيتواصل معك فريق التشغيل فوراً لتأكيد الموعد وتوفير السيارة المناسبة.
+                        </p>
+
+                        <div class="space-y-4 pt-2">
+                            <a href="tel:+201220417513" class="flex items-center gap-4 bg-white/5 hover:bg-white/10 p-4 rounded-2xl border border-white/10 transition-colors">
+                                <div class="w-12 h-12 rounded-xl bg-safa-orange text-white flex items-center justify-center text-xl shrink-0">
+                                    <i class="fa-solid fa-phone-volume"></i>
+                                </div>
+                                <div>
+                                    <span class="text-xs text-slate-400 block">اتصال مباشر بإدارة التشغيل</span>
+                                    <strong class="text-lg text-white font-mono" dir="ltr">+20 122 041 7513</strong>
+                                </div>
+                            </a>
+
+                            <a href="https://wa.me/201220417513" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 bg-white/5 hover:bg-white/10 p-4 rounded-2xl border border-white/10 transition-colors">
+                                <div class="w-12 h-12 rounded-xl bg-safa-green text-white flex items-center justify-center text-2xl shrink-0"><i class="fa-brands fa-whatsapp"></i></div>
+                                <div><span class="text-xs text-slate-400 block">واتساب أساسي</span><strong class="text-base text-white" dir="ltr">01220417513</strong></div>
+                            </a>
+                            <a href="https://wa.me/201509933629" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 bg-white/5 hover:bg-white/10 p-4 rounded-2xl border border-white/10 transition-colors">
+                                <div class="w-12 h-12 rounded-xl bg-safa-green text-white flex items-center justify-center text-2xl shrink-0"><i class="fa-brands fa-whatsapp"></i></div>
+                                <div><span class="text-xs text-slate-400 block">واتساب إضافي</span><strong class="text-base text-white" dir="ltr">01509933629</strong></div>
+                            </a>
+                            <div class="text-sm text-slate-300 space-y-1">
+                                <p>العنوان: 5 ش بحري بك اللبان – الإسكندرية</p>
+                                <p>أرضي: <a class="hover:text-safa-blue" href="tel:+2034842651" dir="ltr">03 4842651</a></p>
+                                <p>البريد: <a class="hover:text-safa-blue" href="mailto:omar_sabry11@yahoo.com">omar_sabry11@yahoo.com</a></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- نموذج الطلب التفاعلي (يسار) -->
+                    <div class="lg:col-span-7">
+                        <form id="containerOrderForm" class="bg-safa-dark/90 p-6 sm:p-8 rounded-3xl border border-white/10 space-y-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-200 mb-2">الاسم أو اسم الشركة *</label>
+                                    <input type="text" id="customerName" required placeholder="أدخل اسمك أو اسم الشركة" class="w-full px-4 py-3.5 rounded-xl bg-safa-charcoal border border-white/15 text-white placeholder-slate-500 focus:border-safa-orange focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-200 mb-2">رقم الهاتف / واتساب *</label>
+                                    <input type="tel" id="customerPhone" required placeholder="01xxxxxxxxx" class="w-full px-4 py-3.5 rounded-xl bg-safa-charcoal border border-white/15 text-white placeholder-slate-500 focus:border-safa-orange focus:outline-none">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-200 mb-2">نوع ومقاس الحاوية *</label>
+                                    <select id="containerSize" required class="w-full px-4 py-3.5 rounded-xl bg-safa-charcoal border border-white/15 text-white font-bold focus:border-safa-blue focus:outline-none">
+                                        <option value="حاوية 40 قدم">حاوية 40 قدم</option>
+                                        <option value="حاوية 20 قدم">حاوية 20 قدم</option>
+                                        <option value="حاويتين 2×20 قدم">حاويتين 2×20 قدم</option>
+                                        <option value="بضائع عامة">بضائع عامة</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-200 mb-2">الوزن التقريبي</label>
+                                    <input type="text" id="cargoWeight" placeholder="مثال: 22 طن" class="w-full px-4 py-3.5 rounded-xl bg-safa-charcoal border border-white/15 text-white placeholder-slate-500 focus:border-safa-blue focus:outline-none">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-200 mb-2">ميناء / مكان التحميل *</label>
+                                    <input type="text" id="loadPort" required placeholder="مثال: ميناء الإسكندرية" class="w-full px-4 py-3.5 rounded-xl bg-safa-charcoal border border-white/15 text-white placeholder-slate-500 focus:border-safa-green focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-200 mb-2">جهة التفريغ (المحافظة / المنطقة) *</label>
+                                    <input type="text" id="unloadCity" required placeholder="مثال: العاشر من رمضان" class="w-full px-4 py-3.5 rounded-xl bg-safa-charcoal border border-white/15 text-white placeholder-slate-500 focus:border-safa-green focus:outline-none">
+                                </div>
+                            </div>
+
+                            <div class="pt-2 flex flex-col sm:flex-row gap-4">
+                                <button type="submit" class="flex-1 py-4 px-6 rounded-xl bg-gradient-to-l from-safa-green to-safa-greenDark hover:opacity-95 text-white font-black text-base shadow-lg shadow-safa-green/30 transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-brands fa-whatsapp text-xl"></i>
+                                    <span>إرسال الطلب عبر واتساب</span>
+                                </button>
+                                <button type="button" id="quickBookBtn" class="py-4 px-6 rounded-xl bg-safa-orange hover:bg-safa-orangeGlow text-white font-black text-base shadow-lg shadow-safa-orange/30 transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                    <span>طلب سريع عبر واتساب</span>
+                                </button>
+                            </div>
+
+                            <!-- صندوق رسالة التأكيد (بديل alert) -->
+                            <div id="statusBox" class="hidden p-4 rounded-2xl bg-safa-green/15 border border-safa-green/40 text-white text-sm font-bold flex items-start gap-3">
+                                <i class="fa-solid fa-circle-check text-safa-green text-xl mt-0.5"></i>
+                                <div id="statusMessage"></div>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 7. التذييل (Footer)                                       -->
+    <!-- ========================================================= -->
+    <footer class="bg-black text-slate-400 py-12 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-4">
+                <span class="text-white font-black text-xl">SAFATRANS – الصفا ترانس</span>
+                <span class="px-3 py-1 rounded-full bg-white/10 text-safa-blue font-mono font-bold text-xs">SAFA TRANS</span>
+            </div>
+            <div class="text-sm text-center space-y-2">
+                <p>النقل البري ونقل الحاويات — جميع الحقوق محفوظة © <span id="yearNow"></span></p>
+                <p>5 ش بحري بك اللبان – الإسكندرية</p>
+                <p class="flex flex-wrap justify-center gap-x-4 gap-y-1" dir="ltr">
+                    <a href="tel:+201220417513" class="hover:text-white">01220417513</a>
+                    <a href="tel:+201509933629" class="hover:text-white">01509933629</a>
+                    <a href="tel:+2034842651" class="hover:text-white">03 4842651</a>
+                    <a href="mailto:omar_sabry11@yahoo.com" class="hover:text-white">omar_sabry11@yahoo.com</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- أزرار تواصل عائمة (واتساب + اتصال) -->
+    <div class="fixed bottom-6 left-6 z-40 flex flex-col gap-3">
+        <a href="tel:+201220417513" aria-label="اتصال مباشر" class="w-14 h-14 rounded-2xl bg-safa-orange hover:scale-110 text-white shadow-xl flex items-center justify-center text-xl transition-transform">
+            <i class="fa-solid fa-phone"></i>
+        </a>
+        <a href="https://wa.me/201220417513?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%B7%D9%84%D8%A8%20%D9%86%D9%82%D9%84%D8%A9%20%D9%85%D8%B9%20%D8%B4%D8%B1%D9%83%D8%A9%20%D8%A7%D9%84%D8%B5%D9%81%D8%A7%20%D8%AA%D8%B1%D8%A7%D9%86%D8%B3.%20%D8%A8%D8%B1%D8%AC%D8%A7%D8%A1%20%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%D9%8A%20%D9%84%D9%85%D8%B9%D8%B1%D9%81%D8%A9%20%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D9%88%D8%AA%D8%AD%D8%AF%D9%8A%D8%AF%20%D8%A7%D9%84%D8%B3%D8%B9%D8%B1%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B3%D8%A8." target="_blank" rel="noopener noreferrer" aria-label="واتساب" class="w-14 h-14 rounded-2xl bg-safa-green hover:scale-110 text-white shadow-xl flex items-center justify-center text-2xl transition-transform">
+            <i class="fa-brands fa-whatsapp"></i>
+        </a>
+    </div>
+
+    <!-- كود JavaScript للحركات والتفاعلية -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // تحديث السنة
+            document.getElementById('yearNow').textContent = new Date().getFullYear();
+
+            // قائمة الموبايل
+            const mobileToggle = document.getElementById('mobile-toggle');
+            const mobileDrawer = document.getElementById('mobile-drawer');
+            mobileToggle.addEventListener('click', () => {
+                mobileDrawer.classList.toggle('hidden');
+            });
+            document.querySelectorAll('.drawer-link').forEach(link => {
+                link.addEventListener('click', () => mobileDrawer.classList.add('hidden'));
+            });
+
+            // شريط تقدم التمرير العلوي
+            const scrollBar = document.getElementById('scroll-bar');
+            window.addEventListener('scroll', () => {
+                const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
+                const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                scrollBar.style.width = ((winScroll / height) * 100) + '%';
+            });
+
+            // ظهور العناصر بسلاسة عند التمرير (IntersectionObserver)
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            document.querySelectorAll('.reveal-up, .reveal-scale').forEach(el => {
+                revealObserver.observe(el);
+            });
+
+            // تأثير الإمالة التفاعلية ثلاثية الأبعاد (3D Tilt) للبطاقات
+            document.querySelectorAll('.tilt-card').forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    const rotateX = ((y - centerY) / centerY) * -4;
+                    const rotateY = ((x - centerX) / centerX) * 4;
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+                });
+            });
+
+            // معالجة نموذج طلب النقلة
+            const orderForm = document.getElementById('containerOrderForm');
+            const quickBookBtn = document.getElementById('quickBookBtn');
+            const statusBox = document.getElementById('statusBox');
+            const statusMessage = document.getElementById('statusMessage');
+
+            function showStatus(msg, isError = false) {
+                statusBox.classList.remove('hidden', 'bg-safa-green/15', 'border-safa-green/40', 'bg-red-500/20', 'border-red-500/50');
+                if (isError) {
+                    statusBox.classList.add('bg-red-500/20', 'border-red-500/50');
+                } else {
+                    statusBox.classList.add('bg-safa-green/15', 'border-safa-green/40');
+                }
+                statusMessage.innerHTML = msg;
+            }
+
+            function collectOrder() {
+                return {
+                    name: document.getElementById('customerName').value.trim(),
+                    phone: document.getElementById('customerPhone').value.trim(),
+                    size: document.getElementById('containerSize').value,
+                    weight: document.getElementById('cargoWeight').value.trim() || 'غير محدد',
+                    port: document.getElementById('loadPort').value.trim(),
+                    city: document.getElementById('unloadCity').value.trim()
+                };
+            }
+
+            function openWhatsAppOrder(d) {
+                const message = `السلام عليكم، أرغب في طلب نقلة مع شركة الصفا ترانس.\n` +
+                    `الاسم/الشركة: ${d.name}\nالهاتف: ${d.phone}\nنوع/مقاس الحاوية: ${d.size}\n` +
+                    `الوزن التقريبي: ${d.weight}\nمكان التحميل: ${d.port}\nجهة التفريغ: ${d.city}\n` +
+                    `برجاء التواصل معي لمعرفة التفاصيل وتحديد السعر المناسب.`;
+                showStatus('سيفتح واتساب برسالة طلب النقلة. لن يصل الطلب إلى الشركة إلا بعد ضغطك على «إرسال» داخل واتساب.');
+                window.open(`https://wa.me/201220417513?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+            }
+
+            quickBookBtn.addEventListener('click', () => {
+                if (!orderForm.reportValidity()) return;
+                openWhatsAppOrder(collectOrder());
+            });
+        });
+    </script>
+</body>
+</html>
