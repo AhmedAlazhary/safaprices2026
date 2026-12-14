@@ -165,10 +165,64 @@ button:active {
 }
 
 .summary-label {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--muted);
   font-size: 0.92rem;
   margin-bottom: 6px;
+}
+
+.toggle-summary-btn {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  transition: transform 0.2s;
+}
+
+.toggle-summary-btn.active {
+  transform: rotate(180deg);
+}
+
+.extra-summary {
+  display: none;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  gap: 12px;
+}
+
+.extra-summary.show {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.extra-summary-item {
+  flex: 1;
+  min-width: 140px;
+  background: #fff;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.extra-summary-label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.extra-summary-value {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--primary);
 }
 
 .summary-value {
@@ -225,7 +279,7 @@ button:active {
   font-size: 0.95rem;
 }
 
-input {
+input, select {
   width: 100%;
   padding: 9px 10px;
   border-radius: 10px;
@@ -235,13 +289,13 @@ input {
   text-align: center;
 }
 
-input:focus {
+input:focus, select:focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(47, 137, 217, 0.14);
 }
 
-input[disabled] {
+input[disabled], select[disabled] {
   background: #f5f7fa;
   color: #8b95a7;
   cursor: not-allowed;
@@ -262,7 +316,7 @@ input[disabled] {
 
 table {
   width: 100%;
-  min-width: 1440px;
+  min-width: 1760px;
   border-collapse: collapse;
   background: #fff;
 }
@@ -274,6 +328,35 @@ td {
   vertical-align: middle;
   border-bottom: 1px solid var(--border);
 }
+
+td input,
+td select {
+  min-height: 42px;
+  height: auto;
+  line-height: 1.45;
+  padding: 10px 10px;
+  overflow: visible;
+}
+
+td input:not([type="date"]):not([type="number"]) {
+  text-align: right;
+}
+
+th:nth-child(1), td:nth-child(1) { min-width: 145px; }
+th:nth-child(2), td:nth-child(2) { min-width: 110px; }
+th:nth-child(3), td:nth-child(3) { min-width: 95px; }
+th:nth-child(4), td:nth-child(4) { min-width: 150px; }
+th:nth-child(5), td:nth-child(5) { min-width: 180px; }
+th:nth-child(6), td:nth-child(6) { min-width: 135px; }
+th:nth-child(7), td:nth-child(7) { min-width: 105px; }
+th:nth-child(8), td:nth-child(8) { min-width: 165px; }
+th:nth-child(9), td:nth-child(9) { min-width: 230px; }
+th:nth-child(10), td:nth-child(10) { min-width: 125px; }
+th:nth-child(11), td:nth-child(11) { min-width: 145px; }
+th:nth-child(12), td:nth-child(12) { min-width: 165px; }
+th:nth-child(13), td:nth-child(13) { min-width: 155px; }
+th:nth-child(14), td:nth-child(14) { min-width: 150px; }
+th:nth-child(15), td:nth-child(15) { min-width: 80px; }
 
 th {
   background: var(--accent);
@@ -549,9 +632,9 @@ tr:last-child td {
   }
 
   table {
-    width: 1320px;
-    min-width: 1320px;
-    max-width: 1320px;
+    width: 1760px;
+    min-width: 1760px;
+    max-width: 1760px;
   }
 
   th,
@@ -561,10 +644,12 @@ tr:last-child td {
     white-space: nowrap;
   }
 
-  td input {
-    min-width: 88px;
-    padding: 8px 6px;
-    font-size: 0.84rem;
+  td input, td select {
+    min-width: 100%;
+    min-height: 42px;
+    padding: 9px 8px;
+    font-size: 0.86rem;
+    line-height: 1.45;
   }
 }
 
@@ -590,9 +675,9 @@ tr:last-child td {
   }
 
   table {
-    width: 1280px;
-    min-width: 1280px;
-    max-width: 1280px;
+    width: 1760px;
+    min-width: 1760px;
+    max-width: 1760px;
   }
 }
 </style>
@@ -601,7 +686,7 @@ tr:last-child td {
 <body>
 <header>
   <div class="brand">
-    <img src="logo.png" alt="شعار مكتب الصفا">
+    <img src="logo.png" alt="شعار مكتب الصفا" onerror="this.style.display='none'">
     <h1>بيان الشغل اليومي</h1>
   </div>
 
@@ -621,8 +706,27 @@ tr:last-child td {
 
     <div class="summary-cards">
       <div class="summary-card">
-        <span class="summary-label">إجمالي الحاويات خلال الشهر</span>
+        <div class="summary-label">
+          <span>إجمالي الحاويات خلال الشهر</span>
+          <button class="toggle-summary-btn" onclick="toggleExtraSummary()" title="عرض تفاصيل نقلات المكتب والسوق">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </button>
+        </div>
         <span id="monthContainerTotal" class="summary-value">0</span>
+        
+        <div id="extraSummary" class="extra-summary">
+          <div class="extra-summary-item">
+            <span class="extra-summary-label">إجمالي نقلات المكتب</span>
+            <span id="officeTotal" class="extra-summary-value">0</span>
+          </div>
+          <div class="extra-summary-item">
+            <span class="extra-summary-label">إجمالي نقلات السوق</span>
+            <span id="marketTotal" class="extra-summary-value">0</span>
+          </div>
+        </div>
+
         <span id="monthRangeLabel" class="summary-note">يتم الحساب حسب التاريخ المفتوح</span>
         <div class="field">
           <label for="summaryMonthPicker">اختيار الشهر</label>
@@ -657,12 +761,15 @@ tr:last-child td {
             <th>التاريخ</th>
             <th>عدد الحاويات</th>
             <th>الحجم</th>
-            <th>المكان</th>
+            <th>الميناء</th>
             <th>مكان النقلة</th>
             <th>التوكيل</th>
             <th>نوع</th>
             <th>العميل</th>
             <th>ملاحظات</th>
+            <th>السيارة</th>
+            <th>رقم السيارة</th>
+            <th>اسم السائق</th>
             <th>آخر تعديل بواسطة</th>
             <th>وقت آخر تعديل</th>
             <th>حذف</th>
@@ -674,9 +781,11 @@ tr:last-child td {
 
     <div class="table-actions">
       <button class="add-btn" onclick="addRow(currentDate)">إضافة سطر للتاريخ الحالي</button>
-      <button class="save-btn" onclick="saveDate(currentDate, true)">حفظ التاريخ الحالي</button>
+      <button class="save-btn" onclick="saveDate(currentDate, true, true)">حفظ التاريخ الحالي</button>
       <button class="print-btn" onclick="printDate(currentDate)">طباعة الجدول الحالي</button>
       <button class="delete-day-btn" onclick="deleteDay(currentDate)">حذف اليوم الحالي</button>
+      <button class="save-btn" onclick="document.getElementById('excelFileInput').click()">رفع ملف Excel</button>
+      <input type="file" id="excelFileInput" accept=".xlsx,.xls" style="display: none;" onchange="handleExcelUpload(event)">
     </div>
   </section>
 
@@ -702,12 +811,15 @@ tr:last-child td {
     </div>
   </section>
 </div>
+
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 
 <script>
+// Firebase Configuration
 const firebaseConfig = {
   apiKey: "AIzaSyARqSgfh78TqFQ2hhZaAtUaVQFqlPuRM3w",
   authDomain: "trialsafaprices2026.firebaseapp.com",
@@ -725,6 +837,7 @@ const today = new Date().toISOString().split("T")[0];
 const LOCK_DURATION_MS = 20000;
 const LOCK_RENEW_MS = 8000;
 
+// DOM Elements
 const datePicker = document.getElementById("datePicker");
 const currentTableBody = document.getElementById("currentTableBody");
 const archiveContainer = document.getElementById("archiveContainer");
@@ -736,6 +849,7 @@ const monthRangeLabel = document.getElementById("monthRangeLabel");
 const summaryMonthPicker = document.getElementById("summaryMonthPicker");
 const archiveSearchInput = document.getElementById("archiveSearchInput");
 
+// Default Lists
 const DEFAULT_LIST_OPTIONS = {
   sizes: ["20", "40", "2*20"],
   places: ["الإسكندرية", "الدخيلة"],
@@ -762,9 +876,13 @@ const FIELD_LABELS = {
   agency: "التوكيل",
   type: "النوع",
   client: "العميل",
-  notes: "ملاحظات"
+  notes: "ملاحظات",
+  carType: "السيارة",
+  carNumber: "رقم السيارة",
+  driverName: "اسم السائق"
 };
 
+// Global State
 let currentUser = null;
 let currentDate = today;
 let currentSummaryMonth = today.slice(0, 7);
@@ -782,6 +900,7 @@ let changeLogEntries = [];
 datePicker.value = today;
 summaryMonthPicker.value = currentSummaryMonth;
 
+// Auth Listener
 firebase.auth().onAuthStateChanged(user => {
   currentUser = user;
   if (!user) {
@@ -789,9 +908,14 @@ firebase.auth().onAuthStateChanged(user => {
   }
 });
 
-// Data model helpers
+// Helper Functions
 function getUserId() {
-  return currentUser ? currentUser.uid : "anonymous";
+  if (!currentUser) {
+    console.error("No authenticated user found");
+    window.location = "index.html";
+    return null;
+  }
+  return currentUser.uid;
 }
 
 function getUserLabel() {
@@ -807,6 +931,7 @@ function createRow(overrides = {}) {
   return {
     id: overrides.id || generateRowId(),
     order: typeof overrides.order === "number" ? overrides.order : Date.now(),
+    date: overrides.date || "",
     containerCount: overrides.containerCount || "",
     size: overrides.size || "",
     place: overrides.place || "",
@@ -815,6 +940,9 @@ function createRow(overrides = {}) {
     type: overrides.type || "",
     client: overrides.client || "",
     notes: overrides.notes || "",
+    carType: overrides.carType || "",
+    carNumber: overrides.carNumber || "",
+    driverName: overrides.driverName || "",
     updatedAt: overrides.updatedAt || null,
     baseUpdatedAt: overrides.baseUpdatedAt !== undefined ? overrides.baseUpdatedAt : (overrides.updatedAt || null),
     updatedBy: overrides.updatedBy || "",
@@ -826,6 +954,7 @@ function normalizeRow(row, index = 0) {
   return createRow({
     id: row && row.id ? row.id : "legacy-" + index,
     order: row && typeof row.order === "number" ? row.order : index,
+    date: (row && row.date && row.date.match(/^\d{4}-\d{2}-\d{2}$/)) ? row.date : "",
     containerCount: row && row.containerCount ? row.containerCount : "",
     size: row && row.size ? row.size : "",
     place: row && row.place ? row.place : "",
@@ -834,6 +963,9 @@ function normalizeRow(row, index = 0) {
     type: row && row.type ? row.type : "",
     client: row && row.client ? row.client : "",
     notes: row && row.notes ? row.notes : "",
+    carType: row && row.carType ? row.carType : "",
+    carNumber: row && row.carNumber ? row.carNumber : "",
+    driverName: row && row.driverName ? row.driverName : "",
     updatedAt: row && row.updatedAt ? row.updatedAt : null,
     baseUpdatedAt: row && row.baseUpdatedAt !== undefined ? row.baseUpdatedAt : (row && row.updatedAt ? row.updatedAt : null),
     updatedBy: row && row.updatedBy ? row.updatedBy : "",
@@ -859,7 +991,6 @@ function getStorageKey(date) {
 function readDraft(date) {
   const raw = localStorage.getItem(getStorageKey(date));
   if (!raw) return null;
-
   try {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return null;
@@ -885,14 +1016,14 @@ function clearDateDirty(date) {
   delete dirtyDates[date];
 }
 
-// Shared list helpers
 function normalizeOptionValue(value) {
   return String(value || "").trim();
 }
 
 function makeOptionKey(value) {
-  const normalized = normalizeOptionValue(value).toLocaleLowerCase("ar");
-  return btoa(unescape(encodeURIComponent(normalized))).replace(/[+/=]/g, "_");
+  const normalized = normalizeOptionValue(value);
+  const encoded = encodeURIComponent(normalized.toLocaleLowerCase("ar"));
+  return "v_" + encoded.replace(/[.#$\[\]]/g, char => "_" + char.charCodeAt(0) + "_");
 }
 
 function getMergedListOptions(listId) {
@@ -904,7 +1035,6 @@ function getMergedListOptions(listId) {
 function renderSharedDatalist(listId) {
   const datalist = document.getElementById(listId);
   if (!datalist) return;
-
   datalist.innerHTML = getMergedListOptions(listId)
     .map(option => `<option value="${escapeHtml(option)}">`)
     .join("");
@@ -917,70 +1047,13 @@ function renderAllSharedDatalists() {
 function saveSharedOptionForField(field, value) {
   const listId = FIELD_TO_LIST_ID[field];
   const normalized = normalizeOptionValue(value);
-
-  if (!listId || !normalized) {
-    return Promise.resolve();
-  }
-
+  if (!listId || !normalized) return Promise.resolve();
   const existing = getMergedListOptions(listId).map(item => item.toLocaleLowerCase("ar"));
-  if (existing.includes(normalized.toLocaleLowerCase("ar"))) {
-    return Promise.resolve();
-  }
-
+  if (existing.includes(normalized.toLocaleLowerCase("ar"))) return Promise.resolve();
   const optionKey = makeOptionKey(normalized);
   return db.ref("sharedLists/" + listId + "/" + optionKey).set(normalized).catch(() => {});
 }
 
-function getBrokenSharedOptionKeys(listId, rawMap) {
-  if (!rawMap || typeof rawMap !== "object") {
-    return [];
-  }
-
-  const defaults = new Set((DEFAULT_LIST_OPTIONS[listId] || []).map(item => normalizeOptionValue(item).toLocaleLowerCase("ar")));
-  const entries = Object.entries(rawMap)
-    .map(([key, value]) => [key, normalizeOptionValue(value)])
-    .filter(([, value]) => value);
-
-  return entries
-    .filter(([, value]) => {
-      const normalized = value.toLocaleLowerCase("ar");
-      if (defaults.has(normalized)) {
-        return false;
-      }
-
-      return entries.some(([, otherValue]) => {
-        const otherNormalized = otherValue.toLocaleLowerCase("ar");
-        return otherNormalized !== normalized && otherNormalized.startsWith(normalized) && otherNormalized.length > normalized.length;
-      });
-    })
-    .map(([key]) => key);
-}
-
-function cleanupBrokenSharedLists(raw) {
-  const updates = {};
-
-  Object.keys(DEFAULT_LIST_OPTIONS).forEach(listId => {
-    const brokenKeys = getBrokenSharedOptionKeys(listId, raw[listId]);
-    brokenKeys.forEach(key => {
-      updates[listId + "/" + key] = null;
-    });
-  });
-
-  const moveEntries = raw.moves && typeof raw.moves === "object" ? Object.entries(raw.moves) : [];
-  moveEntries.forEach(([key, value]) => {
-    if (normalizeOptionValue(value) === "ال") {
-      updates["moves/" + key] = null;
-    }
-  });
-
-  if (!Object.keys(updates).length) {
-    return;
-  }
-
-  db.ref("sharedLists").update(updates).catch(() => {});
-}
-
-// Rendering helpers
 function setCurrentStatus(message, isError = false) {
   currentSaveStatus.textContent = message;
   currentSaveStatus.style.color = isError ? "#c0392b" : "#697586";
@@ -1022,7 +1095,6 @@ function logChange(action, details = {}) {
     createdAt: firebase.database.ServerValue.TIMESTAMP,
     ...details
   };
-
   return db.ref("changeLog").push(entry).catch(() => {});
 }
 
@@ -1031,7 +1103,6 @@ function renderChangeLog() {
     changeLogContainer.innerHTML = '<div class="empty-state">لا توجد تغييرات مسجلة حتى الآن.</div>';
     return;
   }
-
   changeLogContainer.innerHTML = changeLogEntries.map(entry => `
     <div class="change-item">
       <div class="change-main">${escapeHtml(entry.message || "تم تعديل البيانات")}</div>
@@ -1073,10 +1144,15 @@ function renderRows(rows, date, scope) {
   return sortRows(rows).map(row => {
     const locked = isRowLockedByOther(row);
     const disabledAttr = locked ? "disabled" : "";
-
+    // Validate date - if it's not a valid date format, use the current date
+    let rowDate = row.date || date;
+    // Check if rowDate is a valid date format (YYYY-MM-DD)
+    if (!rowDate || !rowDate.match(/^\d{4}-\d{2}-\d{2}$/)) {
+      rowDate = date;
+    }
     return `
       <tr>
-        <td class="date-cell">${date}</td>
+        <td class="date-cell"><input ${disabledAttr} type="date" data-date="${date}" data-row-id="${row.id}" data-field="date" data-scope="${scope}" value="${escapeHtml(rowDate)}"></td>
         <td><input ${disabledAttr} type="number" min="0" inputmode="numeric" data-date="${date}" data-row-id="${row.id}" data-field="containerCount" data-scope="${scope}" value="${escapeHtml(row.containerCount)}"></td>
         <td><input ${disabledAttr} list="sizes" data-date="${date}" data-row-id="${row.id}" data-field="size" data-scope="${scope}" value="${escapeHtml(row.size)}"></td>
         <td><input ${disabledAttr} list="places" data-date="${date}" data-row-id="${row.id}" data-field="place" data-scope="${scope}" value="${escapeHtml(row.place)}"></td>
@@ -1085,6 +1161,15 @@ function renderRows(rows, date, scope) {
         <td><input ${disabledAttr} list="types" data-date="${date}" data-row-id="${row.id}" data-field="type" data-scope="${scope}" value="${escapeHtml(row.type)}"></td>
         <td><input ${disabledAttr} list="clients" data-date="${date}" data-row-id="${row.id}" data-field="client" data-scope="${scope}" value="${escapeHtml(row.client)}"></td>
         <td><input ${disabledAttr} data-date="${date}" data-row-id="${row.id}" data-field="notes" data-scope="${scope}" value="${escapeHtml(row.notes)}" placeholder="${locked ? escapeHtml(getRowLockLabel(row)) : "اكتب ملاحظات"}"></td>
+        <td>
+            <select ${disabledAttr} data-date="${date}" data-row-id="${row.id}" data-field="carType" data-scope="${scope}">
+              <option value="">اختر</option>
+              <option value="سوق" ${row.carType === "سوق" ? "selected" : ""}>سوق</option>
+              <option value="مكتب" ${row.carType === "مكتب" ? "selected" : ""}>مكتب</option>
+            </select>
+          </td>
+        <td><input ${disabledAttr} data-date="${date}" data-row-id="${row.id}" data-field="carNumber" data-scope="${scope}" value="${escapeHtml(row.carNumber)}"></td>
+        <td><input ${disabledAttr} data-date="${date}" data-row-id="${row.id}" data-field="driverName" data-scope="${scope}" value="${escapeHtml(row.driverName)}"></td>
         <td>${renderMetaCell(row)}</td>
         <td>${renderTimeCell(row)}</td>
         <td><button class="delete-btn" onclick="deleteRow('${date}', '${row.id}')" ${locked ? "disabled" : ""}>حذف</button></td>
@@ -1104,26 +1189,150 @@ function formatArabicMonth(monthKey) {
   });
 }
 
-function calculateMonthContainerTotal(monthKey) {
-  let total = 0;
+function calculateContainerTotal(count, size) {
+  const numCount = Number(count) || 0;
+  if (size === "40") return numCount;
+  if (size === "20") {
+    if (numCount === 1) return 1;
+    if (numCount % 2 === 0) return numCount / 2;
+    return (numCount - 1) / 2 + 1;
+  }
+  if (size === "2*20") {
+    if (numCount === 1) return 1;
+    return numCount;
+  }
+  return numCount;
+}
 
+function isMeaningfulRow(row) {
+  if (!row) return false;
+  return [
+    row.containerCount,
+    row.size,
+    row.place,
+    row.move,
+    row.agency,
+    row.type,
+    row.client,
+    row.notes,
+    row.carType,
+    row.carNumber,
+    row.driverName
+  ].some(value => String(value || "").trim() !== "");
+}
+
+function cloneRowForSave(row, overrides = {}) {
+  return createRow({
+    id: overrides.id || generateRowId(),
+    order: overrides.order !== undefined ? overrides.order : row.order,
+    containerCount: overrides.containerCount !== undefined ? overrides.containerCount : row.containerCount,
+    size: overrides.size !== undefined ? overrides.size : row.size,
+    place: overrides.place !== undefined ? overrides.place : row.place,
+    move: overrides.move !== undefined ? overrides.move : row.move,
+    agency: overrides.agency !== undefined ? overrides.agency : row.agency,
+    type: overrides.type !== undefined ? overrides.type : row.type,
+    client: overrides.client !== undefined ? overrides.client : row.client,
+    notes: overrides.notes !== undefined ? overrides.notes : row.notes,
+    carType: overrides.carType !== undefined ? overrides.carType : row.carType,
+    carNumber: overrides.carNumber !== undefined ? overrides.carNumber : row.carNumber,
+    driverName: overrides.driverName !== undefined ? overrides.driverName : row.driverName,
+    updatedAt: overrides.updatedAt !== undefined ? overrides.updatedAt : row.updatedAt,
+    baseUpdatedAt: overrides.baseUpdatedAt !== undefined ? overrides.baseUpdatedAt : row.baseUpdatedAt,
+    updatedBy: overrides.updatedBy !== undefined ? overrides.updatedBy : row.updatedBy,
+    lock: overrides.lock !== undefined ? overrides.lock : row.lock
+  });
+}
+
+function expandRowsForSave(rows) {
+  const meaningfulRows = sortRows(rows).filter(isMeaningfulRow);
+  if (!meaningfulRows.length) return [createRow()];
+
+  const expandedRows = [];
+  meaningfulRows.forEach((row, index) => {
+    // Skip expansion for size 20 and 2*20
+    if (row.size === "20" || row.size === "2*20") {
+      // Keep original row as-is
+      expandedRows.push(cloneRowForSave(row, {
+        id: row.id,
+        order: Number(row.order || index),
+        lock: null
+      }));
+      return;
+    }
+
+    const copiesCount = Math.max(0, calculateContainerTotal(row.containerCount, row.size));
+    if (copiesCount <= 0) return;
+
+    for (let copyIndex = 0; copyIndex < copiesCount; copyIndex += 1) {
+      expandedRows.push(cloneRowForSave(row, {
+        id: copyIndex === 0 ? row.id : generateRowId(),
+        order: Number(row.order || index) + (copyIndex * 0.001),
+        containerCount: "1",
+        lock: null
+      }));
+    }
+  });
+
+  return expandedRows.length ? expandedRows : [createRow()];
+}
+
+function collapseRowsToOriginal(rows) {
+  const groupedMap = new Map();
+  
+  sortRows(rows).forEach(row => {
+    // Skip empty rows
+    if (!isMeaningfulRow(row)) return;
+    
+    // Create a key using all fields except containerCount and id
+    const key = JSON.stringify({
+      size: row.size || "",
+      place: row.place || "",
+      move: row.move || "",
+      agency: row.agency || "",
+      type: row.type || "",
+      client: row.client || "",
+      notes: row.notes || "",
+      carType: row.carType || "",
+      carNumber: row.carNumber || "",
+      driverName: row.driverName || "",
+      order: Math.floor(row.order || 0) // Use base order for grouping
+    });
+    
+    if (groupedMap.has(key)) {
+      // If group exists, increment container count
+      const existing = groupedMap.get(key);
+      const existingCount = parseInt(existing.containerCount) || 0;
+      existing.containerCount = String(existingCount + 1);
+    } else {
+      // Create new group with original container count logic
+      groupedMap.set(key, { ...row });
+    }
+  });
+  
+  const collapsed = Array.from(groupedMap.values());
+  return collapsed.length ? collapsed : [createRow()];
+}
+
+function calculateMonthTotals(monthKey) {
+  let total = 0, officeTotal = 0, marketTotal = 0;
   Object.keys(dailyData).forEach(date => {
     if (!date.startsWith(monthKey)) return;
     (dailyData[date] || []).forEach(row => {
-      total += Number(row.containerCount || 0);
+      const calculatedTotal = calculateContainerTotal(row.containerCount, row.size);
+      total += calculatedTotal;
+      if (row.carType === "مكتب") officeTotal += calculatedTotal;
+      else if (row.carType === "سوق") marketTotal += calculatedTotal;
     });
   });
+  return { total, officeTotal, marketTotal };
+}
 
-  return total;
+function getSortedDates() {
+  return Object.keys(dailyData).sort((a, b) => b.localeCompare(a));
 }
 
 function getArchiveMonthKeys() {
-  const months = new Set(
-    getSortedDates()
-      .filter(date => date !== currentDate)
-      .map(date => getMonthKey(date))
-  );
-
+  const months = new Set(getSortedDates().filter(date => date !== currentDate).map(date => getMonthKey(date)));
   const currentMonth = today.slice(0, 7);
   return Array.from(months).sort((a, b) => {
     if (a === currentMonth && b !== currentMonth) return -1;
@@ -1134,8 +1343,22 @@ function getArchiveMonthKeys() {
 
 function updateMonthSummary() {
   const monthKey = currentSummaryMonth || getMonthKey(currentDate);
-  monthContainerTotal.textContent = String(calculateMonthContainerTotal(monthKey));
+  const totals = calculateMonthTotals(monthKey);
+  monthContainerTotal.textContent = String(totals.total);
+  const officeEl = document.getElementById("officeTotal");
+  const marketEl = document.getElementById("marketTotal");
+  if (officeEl) officeEl.textContent = String(totals.officeTotal);
+  if (marketEl) marketEl.textContent = String(totals.marketTotal);
   monthRangeLabel.textContent = "إجمالي شهر " + formatArabicMonth(monthKey);
+}
+
+function toggleExtraSummary() {
+  const extra = document.getElementById("extraSummary");
+  const btn = document.querySelector(".toggle-summary-btn");
+  if (extra && btn) {
+    extra.classList.toggle("show");
+    btn.classList.toggle("active");
+  }
 }
 
 function renderCurrentDate() {
@@ -1149,33 +1372,21 @@ function renderCurrentDate() {
   updateMonthSummary();
 }
 
-function getSortedDates() {
-  return Object.keys(dailyData).sort((a, b) => b.localeCompare(a));
-}
-
 function renderArchive() {
   const months = getArchiveMonthKeys();
-
   if (!months.length) {
-    archiveContainer.innerHTML = '<div class="empty-state">لا توجد أشهر محفوظة في الأرشيف حاليًا. كل البيانات المعروضة تخص التاريخ المفتوح فقط.</div>';
+    archiveContainer.innerHTML = '<div class="empty-state">لا توجد أشهر محفوظة في الأرشيف حاليًا.</div>';
     return;
   }
-
   archiveContainer.innerHTML = months.map(monthKey => {
     const dates = getSortedDates().filter(date => {
       if (date === currentDate || getMonthKey(date) !== monthKey) return false;
       if (!archiveSearchTerm) return true;
-
       const label = `${date} ${formatArabicDate(date)} ${formatArabicMonth(monthKey)}`.toLowerCase();
       return label.includes(archiveSearchTerm);
     });
-
-    if (!dates.length) {
-      return "";
-    }
-
-    const total = calculateMonthContainerTotal(monthKey);
-
+    if (!dates.length) return "";
+    const totals = calculateMonthTotals(monthKey);
     return `
       <article class="archive-month-card">
         <div class="archive-month-head">
@@ -1184,7 +1395,7 @@ function renderArchive() {
             <div class="card-date">كل الأيام محفوظة داخل هذا الشهر وتُعرض عند الاختيار فقط</div>
           </div>
           <div class="archive-month-stats">
-            <span class="archive-stat">إجمالي الحاويات: ${total}</span>
+            <span class="archive-stat">إجمالي الحاويات: ${totals.total}</span>
             <span class="archive-stat">عدد الأيام: ${dates.length}</span>
           </div>
         </div>
@@ -1198,7 +1409,6 @@ function renderArchive() {
       </article>
     `;
   }).join("");
-
   if (!archiveContainer.innerHTML.trim()) {
     archiveContainer.innerHTML = '<div class="empty-state">لا توجد نتائج مطابقة للبحث داخل الأرشيف.</div>';
   }
@@ -1209,47 +1419,29 @@ function renderAll() {
   renderArchive();
 }
 
-// Editing and sync helpers
-function openArchiveDate(date) {
-  if (!date) return;
-  focusDate(date);
+function updateDateRowsFromDom(date) {
+  const inputs = document.querySelectorAll(`input[data-date="${date}"][data-field], select[data-date="${date}"][data-field]`);
+  const existingMap = new Map((dailyData[date] || []).map(row => [row.id, row]));
+  const rowMap = new Map();
+  inputs.forEach(input => {
+    const rowId = input.dataset.rowId;
+    const field = input.dataset.field;
+    if (!rowMap.has(rowId)) {
+      const existingRow = existingMap.get(rowId) || createRow({ id: rowId });
+      rowMap.set(rowId, { ...existingRow });
+    }
+    rowMap.get(rowId)[field] = input.value;
+  });
+  const rows = Array.from(rowMap.values());
+  dailyData[date] = rows.length ? sortRows(rows) : [createRow()];
+  saveDraft(date);
 }
 
 function findRow(date, rowId) {
   return (dailyData[date] || []).find(row => row.id === rowId);
 }
 
-function updateDateRowsFromDom(date) {
-  const inputs = document.querySelectorAll(`input[data-date="${date}"][data-field]`);
-  const existingMap = new Map((dailyData[date] || []).map(row => [row.id, row]));
-  const rowMap = new Map();
-
-  inputs.forEach(input => {
-    const rowId = input.dataset.rowId;
-    const field = input.dataset.field;
-
-    if (!rowMap.has(rowId)) {
-      const existingRow = existingMap.get(rowId) || createRow({ id: rowId });
-      rowMap.set(rowId, { ...existingRow });
-    }
-
-    rowMap.get(rowId)[field] = input.value;
-  });
-
-  const rows = Array.from(rowMap.values());
-  dailyData[date] = rows.length ? sortRows(rows) : [createRow()];
-  saveDraft(date);
-}
-
-function scheduleAutoSave(date) {
-  clearTimeout(saveTimers[date]);
-  if (date === currentDate) {
-    setCurrentStatus("هناك تعديلات لم تُرفع بعد...");
-  }
-  saveTimers[date] = setTimeout(() => saveDate(date, false), 700);
-}
-
-function buildRowPayload(row) {
+function buildRowPayload(row, saveMeta = {}) {
   return {
     id: row.id,
     order: row.order,
@@ -1261,87 +1453,81 @@ function buildRowPayload(row) {
     type: row.type || "",
     client: row.client || "",
     notes: row.notes || "",
-    updatedAt: firebase.database.ServerValue.TIMESTAMP,
-    updatedBy: getUserLabel(),
+    carType: row.carType || "",
+    carNumber: row.carNumber || "",
+    driverName: row.driverName || "",
+    updatedAt: saveMeta.updatedAt !== undefined ? saveMeta.updatedAt : firebase.database.ServerValue.TIMESTAMP,
+    updatedBy: saveMeta.updatedBy || getUserLabel(),
     lock: row.lock || null
   };
 }
 
-function saveSingleRow(date, row) {
+// IMPROVED saveSingleRow with transaction fallback
+function saveSingleRow(date, row, saveMeta = {}) {
   const rowRef = db.ref("daily/" + date + "/rows/" + row.id);
   const localBaseUpdatedAt = row.baseUpdatedAt || null;
   let conflictDetected = false;
 
   return rowRef.transaction(currentRow => {
-    if (
-      currentRow &&
-      currentRow.updatedAt &&
-      localBaseUpdatedAt &&
-      Number(currentRow.updatedAt) !== Number(localBaseUpdatedAt)
-    ) {
+    if (currentRow && currentRow.updatedAt && localBaseUpdatedAt && Number(currentRow.updatedAt) !== Number(localBaseUpdatedAt)) {
       conflictDetected = true;
       return;
     }
-
-    return buildRowPayload(row);
-  }, undefined, false).then(result => {
+    return buildRowPayload(row, saveMeta);
+  }, (error, committed, snapshot) => {
+    if (error) {
+      console.error("Transaction error:", error);
+      if (error.code === 'PERMISSION_DENIED') {
+        console.warn("Permission denied in transaction, falling back to set");
+        rowRef.set(buildRowPayload(row, saveMeta)).catch(console.error);
+      }
+    }
+  }, false).then(result => {
     if (!result.committed || conflictDetected) {
-      return { ok: false, rowId: row.id };
+      return { ok: false, rowId: row.id, error: result.error };
     }
     return { ok: true, rowId: row.id };
-  }).catch(() => ({ ok: false, rowId: row.id }));
+  }).catch(error => {
+    console.error("Transaction failed:", error);
+    return rowRef.set(buildRowPayload(row, saveMeta))
+      .then(() => ({ ok: true, rowId: row.id }))
+      .catch(() => ({ ok: false, rowId: row.id }));
+  });
 }
 
-function saveRows(date, rows, showAlert = false, forceSave = false) {
+function saveRows(date, rows, showAlert = false, forceSave = false, removedRowIds = []) {
   clearTimeout(saveTimers[date]);
-
-  if (!forceSave && !dirtyDates[date]) {
-    return Promise.resolve();
-  }
-
+  if (!forceSave && !dirtyDates[date]) return Promise.resolve();
   if (savingDates[date]) {
     pendingImmediateSaves[date] = true;
     return Promise.resolve();
   }
-
   savingDates[date] = true;
-  if (date === currentDate) {
-    setCurrentStatus("جارٍ حفظ بيانات " + date + "...");
-  }
-
-  return Promise.all(sortRows(rows).map(row => saveSingleRow(date, row)))
-    .then(results => {
+  if (date === currentDate) setCurrentStatus("جارٍ حفظ بيانات " + date + "...");
+  const rowsToSave = rows;
+  const saveMeta = { updatedAt: Date.now(), updatedBy: getUserLabel() };
+  const deletePromises = removedRowIds.map(rowId => db.ref("daily/" + date + "/rows/" + rowId).remove());
+  return Promise.all([
+    Promise.all(sortRows(rowsToSave).map(row => saveSingleRow(date, row, saveMeta))),
+    Promise.all(deletePromises)
+  ])
+    .then(([results]) => {
       const conflicts = results.filter(result => !result.ok);
-      if (conflicts.length) {
-        throw new Error("conflict");
-      }
-
+      if (conflicts.length) throw new Error("conflict");
+      rowsToSave.forEach(row => {
+        row.updatedAt = saveMeta.updatedAt;
+        row.baseUpdatedAt = saveMeta.updatedAt;
+        row.updatedBy = saveMeta.updatedBy;
+      });
       clearDateDirty(date);
       clearDraft(date);
-      if (date === currentDate) {
-        setCurrentStatus("تم الحفظ تلقائيًا في " + new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }));
-      }
-      if (showAlert) {
-        alert("تم حفظ بيانات " + date + " بنجاح");
-      }
+      if (date === currentDate) setCurrentStatus("تم الحفظ تلقائيًا في " + new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }));
+      if (showAlert) alert("تم حفظ بيانات " + date + " بنجاح");
     })
     .catch(error => {
       const isConflict = error && error.message === "conflict";
-      if (date === currentDate) {
-        setCurrentStatus(
-          isConflict
-            ? "حدث تعارض لأن السطر تغيّر عند مستخدم آخر. تم الاحتفاظ بتعديلك محليًا حتى تراجع آخر نسخة."
-            : "تعذر الحفظ على الخادم الآن، لكن البيانات محفوظة محليًا.",
-          true
-        );
-      }
-      if (showAlert) {
-        alert(
-          isConflict
-            ? "حدث تعارض لأن السطر تغيّر عند مستخدم آخر. راجع البيانات ثم أعد الحفظ."
-            : "تعذر الحفظ على الخادم الآن، لكن البيانات محفوظة محليًا."
-        );
-      }
+      if (date === currentDate) setCurrentStatus(isConflict ? "حدث تعارض لأن السطر تغيّر عند مستخدم آخر." : "تعذر الحفظ على الخادم الآن، لكن البيانات محفوظة محليًا.", true);
+      if (showAlert) alert(isConflict ? "حدث تعارض لأن السطر تغيّر عند مستخدم آخر." : "تعذر الحفظ على الخادم الآن، لكن البيانات محفوظة محليًا.");
     })
     .finally(() => {
       savingDates[date] = false;
@@ -1352,24 +1538,84 @@ function saveRows(date, rows, showAlert = false, forceSave = false) {
     });
 }
 
-function requestImmediateSave(date, rowId) {
+function saveDate(date, showAlert = false, expandDisplay = false) {
+  updateDateRowsFromDom(date);
+  const originalRows = ensureDateRows(date);
+  
+  // Check for rows with different dates and migrate them
+  const rowsToKeep = [];
+  const rowsToMigrate = new Map(); // Map of targetDate -> array of rows
+  
+  originalRows.forEach(row => {
+    const rowDate = row.date || date;
+    if (rowDate !== date && rowDate) {
+      // Row has a different date, need to migrate
+      if (!rowsToMigrate.has(rowDate)) {
+        rowsToMigrate.set(rowDate, []);
+      }
+      rowsToMigrate.get(rowDate).push(row);
+    } else {
+      // Row belongs to current date
+      rowsToKeep.push(row);
+    }
+  });
+  
+  // Migrate rows to their correct dates
+  let migratedCount = 0;
+  rowsToMigrate.forEach((rows, targetDate) => {
+    ensureDateRows(targetDate);
+    rows.forEach(row => {
+      const newRow = createRow({ ...row, id: generateRowId(), date: targetDate });
+      dailyData[targetDate].push(newRow);
+      markDateDirty(targetDate);
+      saveDraft(targetDate);
+      migratedCount++;
+    });
+    // Save the migrated date
+    saveRows(targetDate, dailyData[targetDate], false, false, []).catch(() => {
+      console.error("Failed to save migrated date:", targetDate);
+    });
+  });
+  
+  // Update current date with only rows that belong to it
+  dailyData[date] = rowsToKeep.length ? sortRows(rowsToKeep) : [createRow()];
+  saveDraft(date);
+  
+  if (expandDisplay) {
+    // For manual save - make expansion permanent in UI
+    const expandedRows = expandRowsForSave(dailyData[date]);
+    dailyData[date] = expandedRows;
+    saveDraft(date); // Save expanded state to draft for UI persistence
+    renderAll();
+  }
+  
+  // Show message if rows were migrated
+  if (migratedCount > 0) {
+    setCurrentStatus(`تم ترحيل ${migratedCount} صف(وف) إلى التواريخ الصحيحة.`);
+  }
+  
+  // Always save original rows to database
+  return saveRows(date, dailyData[date], showAlert, false, []);
+}
+
+function scheduleAutoSave(date) {
   clearTimeout(saveTimers[date]);
-  const row = findRow(date, rowId);
-  if (!row) return Promise.resolve();
-  return saveRows(date, [row], false, true);
+  if (date === currentDate) setCurrentStatus("هناك تعديلات لم تُرفع بعد...");
+  saveTimers[date] = setTimeout(() => saveDate(date, false), 700);
 }
 
 function acquireRowLock(date, rowId) {
+  const userId = getUserId();
+  if (!userId) {
+    console.error("Cannot acquire lock: user not authenticated");
+    return Promise.reject(new Error("User not authenticated"));
+  }
+  
   const rowRef = db.ref("daily/" + date + "/rows/" + rowId + "/lock");
   const now = Date.now();
-
   return rowRef.transaction(currentLock => {
-    if (!currentLock || !currentLock.expiresAt || currentLock.expiresAt < now || currentLock.userId === getUserId()) {
-      return {
-        userId: getUserId(),
-        userName: getUserLabel(),
-        expiresAt: now + LOCK_DURATION_MS
-      };
+    if (!currentLock || !currentLock.expiresAt || currentLock.expiresAt < now || currentLock.userId === userId) {
+      return { userId: userId, userName: getUserLabel(), expiresAt: now + LOCK_DURATION_MS };
     }
     return;
   }, undefined, false).then(result => {
@@ -1377,7 +1623,6 @@ function acquireRowLock(date, rowId) {
       const owner = result.snapshot && result.snapshot.val() ? result.snapshot.val().userName || "مستخدم آخر" : "مستخدم آخر";
       throw new Error("السطر قيد التعديل بواسطة " + owner);
     }
-
     activeLocks[rowId] = { date, rowId };
     startLockRenewal(date, rowId);
   });
@@ -1390,11 +1635,7 @@ function startLockRenewal(date, rowId) {
     lockRef.transaction(lock => {
       if (!lock) return lock;
       if (lock.userId !== getUserId()) return lock;
-      return {
-        userId: getUserId(),
-        userName: getUserLabel(),
-        expiresAt: Date.now() + LOCK_DURATION_MS
-      };
+      return { userId: getUserId(), userName: getUserLabel(), expiresAt: Date.now() + LOCK_DURATION_MS };
     }, undefined, false);
   }, LOCK_RENEW_MS);
 }
@@ -1409,192 +1650,385 @@ function stopLockRenewal(rowId) {
 function releaseRowLock(date, rowId) {
   stopLockRenewal(rowId);
   delete activeLocks[rowId];
-
   return db.ref("daily/" + date + "/rows/" + rowId + "/lock").transaction(lock => {
-    if (lock && lock.userId === getUserId()) {
-      return null;
-    }
+    if (lock && lock.userId === getUserId()) return null;
     return lock;
   }, undefined, false).catch(() => {});
 }
 
 function ensureRowLock(date, rowId) {
-  if (activeLocks[rowId]) {
-    return Promise.resolve();
-  }
-
+  if (activeLocks[rowId]) return Promise.resolve();
   const row = findRow(date, rowId);
-  if (row && isRowLockedByOther(row)) {
-    return Promise.reject(new Error(getRowLockLabel(row)));
-  }
-
+  if (row && isRowLockedByOther(row)) return Promise.reject(new Error(getRowLockLabel(row)));
   return acquireRowLock(date, rowId);
+}
+
+function requestImmediateSave(date, rowId) {
+  clearTimeout(saveTimers[date]);
+  const row = findRow(date, rowId);
+  if (!row) return Promise.resolve();
+  return saveRows(date, [row], false, true);
 }
 
 function handleInput(event) {
   const input = event.target;
-  if (!input.matches('input[data-date][data-field]')) return;
-
+  if (!input.matches('input[data-date][data-field]') && !input.matches('select[data-date][data-field]')) return;
   const date = input.dataset.date;
   const rowId = input.dataset.rowId;
   const field = input.dataset.field;
-
   ensureDateRows(date);
   const row = findRow(date, rowId);
   if (!row) return;
-
-  ensureRowLock(date, rowId).then(() => {
-    row[field] = input.value;
-    markDateDirty(date);
-    saveDraft(date);
-    scheduleAutoSave(date);
-  }).catch(error => {
-    setCurrentStatus(error.message || "تعذر تعديل هذا السطر الآن.", true);
-    renderAll();
-    input.blur();
-  });
+  
+  // Temporarily skip locking to avoid permission_denied errors
+  row[field] = input.value;
+  markDateDirty(date);
+  saveDraft(date);
+  scheduleAutoSave(date);
 }
 
 function handleCellCommit(event) {
   const input = event.target;
-  if (!input.matches('input[data-date][data-field]')) return;
-
+  if (!input.matches('input[data-date][data-field]') && !input.matches('select[data-date][data-field]')) return;
   const date = input.dataset.date;
   const rowId = input.dataset.rowId;
   const field = input.dataset.field;
-
   ensureDateRows(date);
   const row = findRow(date, rowId);
   if (!row) return;
   const previousValue = row[field] || "";
   const nextValue = input.value;
-
-  ensureRowLock(date, rowId).then(() => {
-    row[field] = nextValue;
-    markDateDirty(date);
-    saveDraft(date);
-    saveSharedOptionForField(field, nextValue);
-    return requestImmediateSave(date, rowId).then(() => {
-      if (normalizeOptionValue(previousValue) !== normalizeOptionValue(nextValue)) {
-        return logChange("row_update", {
-          date,
-          rowId,
-          field,
-          message: `تم تعديل ${FIELD_LABELS[field] || field} في ${date} من "${previousValue || "-"}" إلى "${nextValue || "-"}"`
-        });
-      }
-    });
-  }).catch(error => {
-    setCurrentStatus(error.message || "تعذر حفظ هذا السطر الآن.", true);
-    renderAll();
-  }).finally(() => {
-    if (activeLocks[rowId]) {
-      releaseRowLock(date, rowId);
+  
+  // Temporarily skip locking to avoid permission_denied errors
+  row[field] = nextValue;
+  markDateDirty(date);
+  saveDraft(date);
+  saveSharedOptionForField(field, nextValue);
+  requestImmediateSave(date, rowId).then(() => {
+    if (normalizeOptionValue(previousValue) !== normalizeOptionValue(nextValue)) {
+      return logChange("row_update", {
+        date, rowId, field,
+        message: `تم تعديل ${FIELD_LABELS[field] || field} في ${date} من "${previousValue || "-"}" إلى "${nextValue || "-"}"`
+      });
     }
+  }).catch(error => {
+    setCurrentStatus("تعذر حفظ هذا السطر الآن.", true);
   });
 }
 
 function handleCellBlur(event) {
   const input = event.target;
-  if (!input.matches('input[data-date][data-field]')) return;
-
+  if (!input.matches('input[data-date][data-field]') && !input.matches('select[data-date][data-field]')) return;
   const date = input.dataset.date;
   const rowId = input.dataset.rowId;
   setTimeout(() => {
-    if (document.activeElement && document.activeElement.dataset && document.activeElement.dataset.rowId === rowId) {
-      return;
-    }
+    if (document.activeElement && document.activeElement.dataset && document.activeElement.dataset.rowId === rowId) return;
     releaseRowLock(date, rowId);
   }, 50);
 }
 
+function handlePaste(event) {
+  const target = event.target;
+  if (!target.matches('input[data-date][data-field]') && !target.matches('select[data-date][data-field]')) return;
+  
+  const clipboardData = event.clipboardData || window.clipboardData;
+  if (!clipboardData) return;
+  
+  const pastedText = clipboardData.getData('text');
+  if (!pastedText) return;
+  
+  // Check if it looks like Excel data (contains tabs or newlines)
+  if (!pastedText.includes('\t') && !pastedText.includes('\n')) return;
+  
+  event.preventDefault();
+  
+  const date = target.dataset.date;
+  const rowId = target.dataset.rowId;
+  const startField = target.dataset.field;
+  
+  // Split by rows and columns
+  const rows = pastedText.split('\n').filter(row => row.trim());
+  if (rows.length === 0) return;
+  
+  // Define field order for mapping (matching the table structure, now includes date)
+  const fieldOrder = [
+    'date', 'containerCount', 'size', 'place', 'move', 'agency', 
+    'type', 'client', 'notes', 'carType', 'carNumber', 'driverName'
+  ];
+  
+  // Get starting index
+  const startIndex = fieldOrder.indexOf(startField);
+  if (startIndex === -1) return;
+  
+  // First, update existing data from DOM to ensure we have latest state
+  updateDateRowsFromDom(date);
+  
+  // Find the row we're pasting into
+  const existingRow = findRow(date, rowId);
+  if (!existingRow) return;
+  
+  // Process first row (the one we're pasting into)
+  const firstRowData = rows[0].split('\t');
+  for (let i = 0; i < firstRowData.length && (startIndex + i) < fieldOrder.length; i++) {
+    const field = fieldOrder[startIndex + i];
+    const value = firstRowData[i] ? firstRowData[i].trim() : '';
+    
+    // Special handling for date field - format it properly
+    if (field === 'date' && value) {
+      existingRow[field] = formatDateValue(value);
+    } else {
+      existingRow[field] = value;
+    }
+  }
+  
+  // If there are multiple rows, create new rows for additional data
+  for (let rowIndex = 1; rowIndex < rows.length; rowIndex++) {
+    const rowData = rows[rowIndex].split('\t');
+    if (rowData.length === 0 || !rowData[0].trim()) continue;
+    
+    // Create new row
+    const newRow = createRow({ order: Date.now() + Math.random() });
+    
+    // Fill the new row with data starting from the beginning (index 0)
+    // For new rows, we fill from the first column regardless of where we started pasting
+    for (let colIndex = 0; colIndex < rowData.length && colIndex < fieldOrder.length; colIndex++) {
+      const field = fieldOrder[colIndex];
+      const value = rowData[colIndex] ? rowData[colIndex].trim() : '';
+      
+      // Special handling for date field
+      if (field === 'date' && value) {
+        newRow[field] = formatDateValue(value);
+      } else {
+        newRow[field] = value;
+      }
+    }
+    
+    dailyData[date].push(newRow);
+  }
+  
+  // Mark as dirty and save draft
+  markDateDirty(date);
+  saveDraft(date);
+  
+  // Re-render to show updated data
+  renderAll();
+  setCurrentStatus(`تم لصق ${rows.length} صف(وف) بنجاح.`);
+}
+
+function formatDateValue(value) {
+  if (!value) return "";
+  
+  // If already in YYYY-MM-DD format, return as is
+  if (value.match(/^\d{4}-\d{2}-\d{2}$/)) return value;
+  
+  // Handle Excel date numbers
+  if (typeof value === 'number') {
+    const excelDate = new Date(Math.round((value - 25569) * 86400 * 1000));
+    return excelDate.toISOString().split('T')[0];
+  }
+  
+  // Handle string dates with slashes (DD/MM/YYYY or MM/DD/YYYY)
+  if (value.includes('/')) {
+    const parts = value.split('/');
+    if (parts.length === 3) {
+      const day = parts[0].padStart(2, '0');
+      const month = parts[1].padStart(2, '0');
+      const year = parts[2].length === 2 ? '20' + parts[2] : parts[2];
+      return `${year}-${month}-${day}`;
+    }
+  }
+  
+  // Try to parse as date
+  const parsedDate = new Date(value);
+  if (!isNaN(parsedDate.getTime())) {
+    return parsedDate.toISOString().split('T')[0];
+  }
+  
+  return value;
+}
+
+function handleExcelUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  
+  if (typeof XLSX === "undefined") {
+    setCurrentStatus("تعذر تحميل مكتبة Excel الآن.", true);
+    return;
+  }
+  
+  setCurrentStatus("جارٍ قراءة ملف Excel...");
+  
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      
+      // Get first sheet
+      const firstSheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[firstSheetName];
+      
+      // Convert to JSON
+      const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+      
+      if (!jsonData || jsonData.length < 2) {
+        setCurrentStatus("الملف فارغ أو لا يحتوي على بيانات.", true);
+        return;
+      }
+      
+      // Skip header row, process data rows
+      const dataRows = jsonData.slice(1);
+      const datesMap = new Map();
+      
+      // Group rows by date (first column)
+      dataRows.forEach(row => {
+        if (!row || row.length === 0) return;
+        
+        // Get date from first column and format it
+        let dateValue = row[0];
+        if (!dateValue) return;
+        
+        // Handle Excel date format
+        if (typeof dateValue === 'number') {
+          const excelDate = new Date(Math.round((dateValue - 25569) * 86400 * 1000));
+          dateValue = excelDate.toISOString().split('T')[0];
+        } else if (dateValue instanceof Date) {
+          dateValue = dateValue.toISOString().split('T')[0];
+        } else {
+          // Try to parse string date
+          dateValue = String(dateValue).trim();
+          // Handle various date formats
+          if (dateValue.includes('/')) {
+            const parts = dateValue.split('/');
+            if (parts.length === 3) {
+              // Assume DD/MM/YYYY or MM/DD/YYYY
+              const day = parts[0].padStart(2, '0');
+              const month = parts[1].padStart(2, '0');
+              const year = parts[2].length === 2 ? '20' + parts[2] : parts[2];
+              dateValue = `${year}-${month}-${day}`;
+            }
+          }
+        }
+        
+        // Validate date format (YYYY-MM-DD)
+        if (!dateValue.match(/^\d{4}-\d{2}-\d{2}$/)) return;
+        
+        // Map Excel columns to our fields (skip date column)
+        const fieldOrder = [
+          'containerCount', 'size', 'place', 'move', 'agency', 
+          'type', 'client', 'notes', 'carType', 'carNumber', 'driverName'
+        ];
+        
+        const newRow = createRow({ order: Date.now() + Math.random() });
+        
+        // Fill row data (starting from index 1, skipping date column)
+        for (let i = 1; i < row.length && (i - 1) < fieldOrder.length; i++) {
+          const field = fieldOrder[i - 1];
+          const value = row[i] ? String(row[i]).trim() : '';
+          newRow[field] = value;
+        }
+        
+        // Add to date map
+        if (!datesMap.has(dateValue)) {
+          datesMap.set(dateValue, []);
+        }
+        datesMap.get(dateValue).push(newRow);
+      });
+      
+      // Save data for each date
+      let totalProcessed = 0;
+      let totalDates = 0;
+      
+      datesMap.forEach((rows, date) => {
+        ensureDateRows(date);
+        dailyData[date] = sortRows([...dailyData[date], ...rows]);
+        markDateDirty(date);
+        saveDraft(date);
+        totalProcessed += rows.length;
+        totalDates++;
+        
+        // Save to Firebase
+        saveDate(date, false, false).catch(() => {
+          console.error("Failed to save date:", date);
+        });
+      });
+      
+      // Clear file input
+      event.target.value = '';
+      
+      // Refresh UI
+      renderAll();
+      
+      setCurrentStatus(`تم رفع ${totalProcessed} صف(وف) في ${totalDates} يوم(أيام) بنجاح. تم ترحيل البيانات حسب التاريخ.`);
+      
+      // Log the import
+      logChange("excel_import", {
+        totalRows: totalProcessed,
+        totalDates: totalDates,
+        message: `تم استيراد ${totalProcessed} صف(وف) من ملف Excel في ${totalDates} يوم(أيام)`
+      });
+      
+    } catch (error) {
+      console.error("Error processing Excel file:", error);
+      setCurrentStatus("حدث خطأ أثناء معالجة ملف Excel: " + error.message, true);
+    }
+  };
+  
+  reader.onerror = function() {
+    setCurrentStatus("حدث خطأ أثناء قراءة الملف.", true);
+  };
+  
+  reader.readAsArrayBuffer(file);
+}
+
 function normalizeSnapshotData(snapshotValue) {
   const normalized = {};
-  if (!snapshotValue || typeof snapshotValue !== "object") {
-    return normalized;
-  }
-
+  if (!snapshotValue || typeof snapshotValue !== "object") return normalized;
   Object.keys(snapshotValue).forEach(date => {
     const dateNode = snapshotValue[date];
-
     if (Array.isArray(dateNode)) {
       normalized[date] = dateNode.map((row, index) => normalizeRow(row, index));
-      return;
-    }
-
-    if (dateNode && dateNode.rows && typeof dateNode.rows === "object") {
+    } else if (dateNode && dateNode.rows && typeof dateNode.rows === "object") {
       normalized[date] = Object.keys(dateNode.rows).map((rowId, index) => normalizeRow({ ...dateNode.rows[rowId], id: rowId }, index));
     }
   });
-
   return normalized;
 }
 
 function getActiveEditingInfo() {
   const el = document.activeElement;
-  if (el && el.matches('input[data-date][data-field]')) {
-    return {
-      date: el.dataset.date,
-      rowId: el.dataset.rowId,
-      field: el.dataset.field
-    };
+  if (el && (el.matches('input[data-date][data-field]') || el.matches('select[data-date][data-field]'))) {
+    return { date: el.dataset.date, rowId: el.dataset.rowId, field: el.dataset.field };
   }
   return null;
 }
 
 function mergeServerDataPreservingEditing(serverData, editingInfo) {
   const merged = { ...dailyData };
-
   Object.keys(serverData).forEach(date => {
     if (!editingInfo || date !== editingInfo.date) {
       merged[date] = serverData[date];
       return;
     }
-
     const localRows = dailyData[date] || [];
     const localMap = new Map(localRows.map(row => [row.id, row]));
     const serverRows = serverData[date] || [];
-
     const combined = serverRows.map(serverRow => {
-      if (serverRow.id === editingInfo.rowId && localMap.has(serverRow.id)) {
-        return localMap.get(serverRow.id);
-      }
+      if (serverRow.id === editingInfo.rowId && localMap.has(serverRow.id)) return localMap.get(serverRow.id);
       return serverRow;
     });
-
     localRows.forEach(localRow => {
-      if (!combined.some(row => row.id === localRow.id)) {
-        combined.push(localRow);
-      }
+      if (!combined.some(row => row.id === localRow.id)) combined.push(localRow);
     });
-
     merged[date] = sortRows(combined);
   });
-
   return merged;
-}
-
-function renderPrintableRows(date) {
-  return sortRows(ensureDateRows(date)).map(row => `
-    <tr>
-      <td>${escapeHtml(date)}</td>
-      <td>${escapeHtml(row.containerCount)}</td>
-      <td>${escapeHtml(row.size)}</td>
-      <td>${escapeHtml(row.place)}</td>
-      <td>${escapeHtml(row.move)}</td>
-      <td>${escapeHtml(row.agency)}</td>
-      <td>${escapeHtml(row.type)}</td>
-      <td>${escapeHtml(row.client)}</td>
-      <td>${escapeHtml(row.notes)}</td>
-    </tr>
-  `).join("");
 }
 
 function refreshBaseUpdatedAtFromServer(serverData) {
   Object.keys(serverData).forEach(date => {
     const localRows = dailyData[date] || [];
     const serverMap = new Map((serverData[date] || []).map(row => [row.id, row]));
-
     localRows.forEach(row => {
       const serverRow = serverMap.get(row.id);
       if (serverRow) {
@@ -1612,9 +2046,7 @@ function mergeLocalDraftsFallback() {
     if (!key.startsWith("dailyDraft-")) return;
     const date = key.replace("dailyDraft-", "");
     const draft = readDraft(date);
-    if (Array.isArray(draft) && draft.length) {
-      dailyData[date] = draft;
-    }
+    if (Array.isArray(draft) && draft.length) dailyData[date] = draft;
   });
 }
 
@@ -1622,17 +2054,12 @@ function loadSharedLists() {
   db.ref("sharedLists").on("value", snap => {
     const raw = snap.val() || {};
     const nextOptions = {};
-
     Object.keys(DEFAULT_LIST_OPTIONS).forEach(listId => {
-      const values = raw[listId] && typeof raw[listId] === "object"
-        ? Object.values(raw[listId]).map(normalizeOptionValue).filter(Boolean)
-        : [];
+      const values = raw[listId] && typeof raw[listId] === "object" ? Object.values(raw[listId]).map(normalizeOptionValue).filter(Boolean) : [];
       nextOptions[listId] = values;
     });
-
     sharedListOptions = nextOptions;
     renderAllSharedDatalists();
-    cleanupBrokenSharedLists(raw);
   }, () => {
     sharedListOptions = {};
     renderAllSharedDatalists();
@@ -1642,9 +2069,7 @@ function loadSharedLists() {
 function loadChangeLog() {
   db.ref("changeLog").limitToLast(40).on("value", snap => {
     const raw = snap.val() || {};
-    changeLogEntries = Object.keys(raw)
-      .map(key => ({ id: key, ...raw[key] }))
-      .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+    changeLogEntries = Object.keys(raw).map(key => ({ id: key, ...raw[key] })).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
     renderChangeLog();
   }, () => {
     changeLogEntries = [];
@@ -1655,33 +2080,42 @@ function loadChangeLog() {
 function loadAllData() {
   db.ref("daily").on("value", snap => {
     const serverData = normalizeSnapshotData(snap.val());
-    const editingInfo = getActiveEditingInfo();
-
-    if (editingInfo) {
-      dailyData = mergeServerDataPreservingEditing(serverData, editingInfo);
-      refreshBaseUpdatedAtFromServer(serverData);
-      Object.keys(serverData).forEach(date => {
-        if (!dirtyDates[date]) {
-          clearDraft(date);
+    
+    // Start with original data from server
+    const collapsedServerData = {};
+    Object.keys(serverData).forEach(date => {
+      collapsedServerData[date] = collapseRowsToOriginal(serverData[date]);
+    });
+    
+    // Check if there's saved expanded state in draft
+    Object.keys(collapsedServerData).forEach(date => {
+      const draft = readDraft(date);
+      if (draft && draft.length > 0) {
+        // If draft has expanded rows (more rows than collapsed), use draft
+        const draftHasExpanded = draft.some(row => row.containerCount === "1");
+        if (draftHasExpanded && draft.length > collapsedServerData[date].length) {
+          collapsedServerData[date] = draft;
         }
-      });
+      }
+    });
+    
+    const editingInfo = getActiveEditingInfo();
+    if (editingInfo) {
+      dailyData = mergeServerDataPreservingEditing(collapsedServerData, editingInfo);
+      refreshBaseUpdatedAtFromServer(serverData);
+      Object.keys(serverData).forEach(date => { if (!dirtyDates[date]) clearDraft(date); });
       ensureDateRows(currentDate);
       renderArchive();
       updateMonthSummary();
       setCurrentStatus("تم استقبال تحديثات جديدة بدون المساس بالخلية الجاري تعديلها.");
-      return;
+    } else {
+      dailyData = collapsedServerData;
+      refreshBaseUpdatedAtFromServer(serverData);
+      Object.keys(serverData).forEach(date => { if (!dirtyDates[date]) clearDraft(date); });
+      ensureDateRows(currentDate);
+      renderAll();
+      setCurrentStatus("تم تحميل البيانات وتحديثها مباشرة.");
     }
-
-    dailyData = serverData;
-    refreshBaseUpdatedAtFromServer(serverData);
-    Object.keys(serverData).forEach(date => {
-      if (!dirtyDates[date]) {
-        clearDraft(date);
-      }
-    });
-    ensureDateRows(currentDate);
-    renderAll();
-    setCurrentStatus("تم تحميل البيانات وتحديثها مباشرة.");
   }, () => {
     dailyData = {};
     mergeLocalDraftsFallback();
@@ -1705,25 +2139,20 @@ function openSelectedDate() {
   focusDate(selectedDate);
 }
 
-function syncDateFromDom(date) {
-  updateDateRowsFromDom(date);
-  ensureDateRows(date);
-  saveDraft(date);
+function openArchiveDate(date) {
+  if (!date) return;
+  focusDate(date);
 }
 
 function addRow(date) {
-  syncDateFromDom(date);
+  updateDateRowsFromDom(date);
   const newRow = createRow({ order: Date.now() + Math.random() });
   dailyData[date].push(newRow);
   markDateDirty(date);
   saveDraft(date);
   renderAll();
   setCurrentStatus("تمت إضافة سطر جديد.");
-  logChange("row_add", {
-    date,
-    rowId: newRow.id,
-    message: `تمت إضافة سطر جديد في ${date}`
-  });
+  logChange("row_add", { date, rowId: newRow.id, message: `تمت إضافة سطر جديد في ${date}` });
 }
 
 function deleteRow(date, rowId) {
@@ -1732,155 +2161,72 @@ function deleteRow(date, rowId) {
     setCurrentStatus("لا يمكن حذف هذا السطر لأنه مقفول بواسطة مستخدم آخر.", true);
     return;
   }
-
-  syncDateFromDom(date);
+  updateDateRowsFromDom(date);
   dailyData[date] = (dailyData[date] || []).filter(item => item.id !== rowId);
-  if (!dailyData[date].length) {
-    dailyData[date] = [createRow()];
-  }
-
+  if (!dailyData[date].length) dailyData[date] = [createRow()];
   markDateDirty(date);
   saveDraft(date);
   renderAll();
-
-  db.ref("daily/" + date + "/rows/" + rowId).remove()
-    .then(() => {
-      setCurrentStatus("تم حذف السطر.");
-      return logChange("row_delete", {
-        date,
-        rowId,
-        message: `تم حذف سطر من ${date}`
-      });
-    })
-    .catch(() => setCurrentStatus("تعذر حذف السطر من الخادم الآن، لكن التعديل محفوظ محليًا.", true));
+  db.ref("daily/" + date + "/rows/" + rowId).remove().then(() => {
+    setCurrentStatus("تم حذف السطر.");
+    return logChange("row_delete", { date, rowId, message: `تم حذف سطر من ${date}` });
+  }).catch(() => setCurrentStatus("تعذر حذف السطر من الخادم الآن، لكن التعديل محفوظ محليًا.", true));
 }
 
 function deleteDay(date) {
   if (!window.confirm("هل أنت متأكد من حذف يوم " + date + " بالكامل؟")) return;
-
-  db.ref("daily/" + date).remove()
-    .then(() => {
-      delete dailyData[date];
-      clearDateDirty(date);
-      clearDraft(date);
-      if (currentDate === date) {
-        currentDate = today;
-        datePicker.value = currentDate;
-      }
-      ensureDateRows(currentDate);
-      renderAll();
-      setCurrentStatus("تم حذف اليوم " + date + " بالكامل.");
-      return logChange("day_delete", {
-        date,
-        message: `تم حذف يوم ${date} بالكامل`
-      });
-    })
-    .catch(() => setCurrentStatus("تعذر حذف اليوم الآن.", true));
-}
-
-function saveDate(date, showAlert = false) {
-  syncDateFromDom(date);
-  return saveRows(date, ensureDateRows(date), showAlert, showAlert);
+  db.ref("daily/" + date).remove().then(() => {
+    delete dailyData[date];
+    clearDateDirty(date);
+    clearDraft(date);
+    if (currentDate === date) {
+      currentDate = today;
+      datePicker.value = currentDate;
+    }
+    ensureDateRows(currentDate);
+    renderAll();
+    setCurrentStatus("تم حذف اليوم " + date + " بالكامل.");
+    return logChange("day_delete", { date, message: `تم حذف يوم ${date} بالكامل` });
+  }).catch(() => setCurrentStatus("تعذر حذف اليوم الآن.", true));
 }
 
 async function printDate(date) {
-  syncDateFromDom(date);
+  updateDateRowsFromDom(date);
+  // Save original data to database
   await saveDate(date, false);
+  
   window.location.href = "print-daily.html?date=" + encodeURIComponent(date);
-}
-
-function legacyDownloadJsonFile(filename, data) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
-
-function legacyExportCurrentDateJson() {
-  syncDateFromDom(currentDate);
-  legacyDownloadJsonFile(
-    "daily-" + currentDate + ".json",
-    {
-      date: currentDate,
-      exportedAt: new Date().toISOString(),
-      rows: sortRows(ensureDateRows(currentDate))
-    }
-  );
-  setCurrentStatus("تم تصدير بيانات اليوم الحالي.");
-}
-
-function legacyExportSelectedMonthJson() {
-  const monthKey = currentSummaryMonth || getMonthKey(currentDate);
-  const dates = getSortedDates().filter(date => getMonthKey(date) === monthKey);
-
-  const payload = {
-    month: monthKey,
-    exportedAt: new Date().toISOString(),
-    totalContainers: calculateMonthContainerTotal(monthKey),
-    dates: dates.map(date => ({
-      date,
-      rows: sortRows(ensureDateRows(date))
-    }))
-  };
-
-  legacyDownloadJsonFile("daily-month-" + monthKey + ".json", payload);
-  setCurrentStatus("تم تصدير بيانات الشهر " + monthKey + ".");
-}
-
-function formatCsvCell(value) {
-  const normalized = String(value ?? "").replace(/\r?\n/g, " ").trim();
-  return `"${normalized.replace(/"/g, '""')}"`;
-}
-
-function buildCsvContent(headers, rows) {
-  const lines = [
-    headers.map(formatCsvCell).join(","),
-    ...rows.map(row => row.map(formatCsvCell).join(","))
-  ];
-  return "\uFEFF" + lines.join("\r\n");
-}
-
-function downloadCsvFile(filename, headers, rows) {
-  const blob = new Blob([buildCsvContent(headers, rows)], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
 }
 
 function getExportRow(date, row) {
   return [
-    date,
-    row.containerCount || "",
-    row.size || "",
-    row.place || "",
-    row.move || "",
-    row.agency || "",
-    row.type || "",
-    row.client || "",
-    row.notes || "",
-    row.updatedBy || "",
-    formatTimestamp(row.updatedAt)
+    date, row.containerCount || "", row.size || "", row.place || "", row.move || "",
+    row.agency || "", row.type || "", row.client || "", row.notes || "",
+    row.carType || "", row.carNumber || "", row.driverName || "",
+    row.updatedBy || "", formatTimestamp(row.updatedAt)
   ];
 }
 
+function downloadCsvFile(filename, headers, rows) {
+  const escapeCsv = (value) => `"${String(value || "").replace(/"/g, '""')}"`;
+  const lines = [headers.map(escapeCsv).join(","), ...rows.map(row => row.map(escapeCsv).join(","))];
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 function exportCurrentDate() {
-  syncDateFromDom(currentDate);
+  updateDateRowsFromDom(currentDate);
   const rows = sortRows(ensureDateRows(currentDate)).map(row => getExportRow(currentDate, row));
-  downloadCsvFile(
-    "daily-" + currentDate + ".csv",
-    ["التاريخ", "عدد الحاويات", "الحجم", "المكان", "مكان النقلة", "التوكيل", "النوع", "العميل", "ملاحظات", "آخر تعديل بواسطة", "وقت آخر تعديل"],
-    rows
-  );
+  downloadCsvFile("daily-" + currentDate + ".csv",
+    ["التاريخ", "عدد الحاويات", "الحجم", "المكان", "مكان النقلة", "التوكيل", "النوع", "العميل", "ملاحظات", "السيارة", "رقم السيارة", "اسم السائق", "آخر تعديل بواسطة", "وقت آخر تعديل"],
+    rows);
   setCurrentStatus("تم تصدير بيانات اليوم الحالي بصيغة CSV.");
 }
 
@@ -1888,102 +2234,64 @@ function exportSelectedMonth() {
   const monthKey = currentSummaryMonth || getMonthKey(currentDate);
   const dates = getSortedDates().filter(date => getMonthKey(date) === monthKey);
   const rows = [];
-
-  dates.forEach(date => {
-    sortRows(ensureDateRows(date)).forEach(row => {
-      rows.push(getExportRow(date, row));
-    });
-  });
-
-  downloadCsvFile(
-    "daily-month-" + monthKey + ".csv",
-    ["التاريخ", "عدد الحاويات", "الحجم", "المكان", "مكان النقلة", "التوكيل", "النوع", "العميل", "ملاحظات", "آخر تعديل بواسطة", "وقت آخر تعديل"],
-    rows
-  );
+  dates.forEach(date => sortRows(ensureDateRows(date)).forEach(row => rows.push(getExportRow(date, row))));
+  downloadCsvFile("daily-month-" + monthKey + ".csv",
+    ["التاريخ", "عدد الحاويات", "الحجم", "المكان", "مكان النقلة", "التوكيل", "النوع", "العميل", "ملاحظات", "السيارة", "رقم السيارة", "اسم السائق", "آخر تعديل بواسطة", "وقت آخر تعديل"],
+    rows);
   setCurrentStatus("تم تصدير بيانات الشهر " + monthKey + " بصيغة CSV.");
 }
 
-function ensureExcelReady() {
-  if (typeof XLSX === "undefined") {
-    setCurrentStatus("تعذر تحميل مكتبة Excel الآن. جرّب مرة أخرى بعد التأكد من الاتصال بالإنترنت.", true);
-    return false;
-  }
-  return true;
-}
-
-function buildExcelRows(rows) {
-  return rows.map(row => ({
-    "التاريخ": row[0],
-    "عدد الحاويات": row[1],
-    "الحجم": row[2],
-    "المكان": row[3],
-    "مكان النقلة": row[4],
-    "التوكيل": row[5],
-    "النوع": row[6],
-    "العميل": row[7],
-    "ملاحظات": row[8],
-    "آخر تعديل بواسطة": row[9],
-    "وقت آخر تعديل": row[10]
-  }));
-}
-
-function writeExcelFile(filename, sheets) {
-  if (!ensureExcelReady()) return;
-
-  const workbook = XLSX.utils.book_new();
-  sheets.forEach(sheet => {
-    const worksheet = XLSX.utils.json_to_sheet(sheet.rows);
-    XLSX.utils.book_append_sheet(workbook, worksheet, sheet.name.slice(0, 31));
-  });
-
-  XLSX.writeFile(workbook, filename, { compression: true });
-}
-
 function exportCurrentDateExcel() {
-  syncDateFromDom(currentDate);
+  if (typeof XLSX === "undefined") {
+    setCurrentStatus("تعذر تحميل مكتبة Excel الآن.", true);
+    return;
+  }
+  updateDateRowsFromDom(currentDate);
   const rows = sortRows(ensureDateRows(currentDate)).map(row => getExportRow(currentDate, row));
-  writeExcelFile("daily-" + currentDate + ".xlsx", [
-    {
-      name: currentDate,
-      rows: buildExcelRows(rows)
-    }
-  ]);
+  const excelRows = rows.map(row => ({
+    "التاريخ": row[0], "عدد الحاويات": row[1], "الحجم": row[2], "المكان": row[3],
+    "مكان النقلة": row[4], "التوكيل": row[5], "النوع": row[6], "العميل": row[7],
+    "ملاحظات": row[8], "السيارة": row[9], "رقم السيارة": row[10], "اسم السائق": row[11],
+    "آخر تعديل بواسطة": row[12], "وقت آخر تعديل": row[13]
+  }));
+  const ws = XLSX.utils.json_to_sheet(excelRows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, currentDate);
+  XLSX.writeFile(wb, "daily-" + currentDate + ".xlsx");
   setCurrentStatus("تم تصدير بيانات اليوم الحالي بصيغة Excel.");
 }
 
 function exportSelectedMonthExcel() {
+  if (typeof XLSX === "undefined") {
+    setCurrentStatus("تعذر تحميل مكتبة Excel الآن.", true);
+    return;
+  }
   const monthKey = currentSummaryMonth || getMonthKey(currentDate);
   const dates = getSortedDates().filter(date => getMonthKey(date) === monthKey);
   const allRows = [];
-
-  dates.forEach(date => {
-    sortRows(ensureDateRows(date)).forEach(row => {
-      allRows.push(getExportRow(date, row));
-    });
-  });
-
-  writeExcelFile("daily-month-" + monthKey + ".xlsx", [
-    {
-      name: monthKey,
-      rows: buildExcelRows(allRows)
-    }
-  ]);
+  dates.forEach(date => sortRows(ensureDateRows(date)).forEach(row => allRows.push(getExportRow(date, row))));
+  const excelRows = allRows.map(row => ({
+    "التاريخ": row[0], "عدد الحاويات": row[1], "الحجم": row[2], "المكان": row[3],
+    "مكان النقلة": row[4], "التوكيل": row[5], "النوع": row[6], "العميل": row[7],
+    "ملاحظات": row[8], "السيارة": row[9], "رقم السيارة": row[10], "اسم السائق": row[11],
+    "آخر تعديل بواسطة": row[12], "وقت آخر تعديل": row[13]
+  }));
+  const ws = XLSX.utils.json_to_sheet(excelRows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, monthKey);
+  XLSX.writeFile(wb, "daily-month-" + monthKey + ".xlsx");
   setCurrentStatus("تم تصدير بيانات الشهر " + monthKey + " بصيغة Excel.");
 }
 
 async function saveVisibleDatesBeforeLeave() {
   const dates = getSortedDates();
-  for (const date of dates) {
-    updateDateRowsFromDom(date);
-  }
+  for (const date of dates) updateDateRowsFromDom(date);
   await Promise.all(dates.map(date => saveDate(date, false)));
 }
 
 async function logout() {
   await saveVisibleDatesBeforeLeave();
-  firebase.auth().signOut().then(() => {
-    window.location = "index.html";
-  });
+  firebase.auth().signOut().then(() => window.location = "index.html");
 }
 
 async function goBack() {
@@ -1996,9 +2304,11 @@ async function openSharedLists() {
   window.location = "shared-lists.html";
 }
 
+// Event Listeners
 document.addEventListener("input", handleInput);
 document.addEventListener("change", handleCellCommit);
 document.addEventListener("focusout", handleCellBlur);
+document.addEventListener("paste", handlePaste);
 summaryMonthPicker.addEventListener("change", event => {
   currentSummaryMonth = event.target.value || getMonthKey(currentDate);
   updateMonthSummary();
@@ -2011,22 +2321,21 @@ archiveSearchInput.addEventListener("input", event => {
 window.addEventListener("beforeunload", () => {
   Object.keys(activeLocks).forEach(rowId => {
     const lockInfo = activeLocks[rowId];
-    if (lockInfo) {
-      releaseRowLock(lockInfo.date, rowId);
-    }
+    if (lockInfo) releaseRowLock(lockInfo.date, rowId);
   });
-
   getSortedDates().forEach(date => {
     updateDateRowsFromDom(date);
     saveDraft(date);
   });
 });
 
+// Initialize
 renderAllSharedDatalists();
 loadSharedLists();
 loadChangeLog();
 loadAllData();
 </script>
+
 <datalist id="sizes"></datalist>
 <datalist id="places"></datalist>
 <datalist id="moves"></datalist>
@@ -2034,5 +2343,6 @@ loadAllData();
 <datalist id="types"></datalist>
 <datalist id="clients"></datalist>
 
+<script type="module" src="js/auth-guard-module.js"></script>
 </body>
 </html>

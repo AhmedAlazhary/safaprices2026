@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventory and Assets Management System - Office Safa</title>
+<style>
+:root {
+  --bg: #eef3f8;
+  --surface: #ffffff;
+  --surface-soft: #f7fbff;
+  --primary: #1f3347;
+  --accent: #2f89d9;
+  --success: #27ae60;
+  --warning: #d97706;
+  --danger: #e74c3c;
+  --text: #152434;
+  --muted: #667789;
+  --border: #d5e1ec;
+  --shadow: 0 18px 40px rgba(31, 51, 71, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Tahoma", "Segoe UI", Arial, sans-serif;
+  background: linear-gradient(180deg, #f7fafe 0%, var(--bg) 100%);
+  color: var(--text);
+}
+
+header {
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  color: #fff;
+  background: linear-gradient(135deg, #1a2b3b 0%, #2c3e50 100%);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand img {
+  height: 56px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: clamp(1.1rem, 2.4vw, 1.55rem);
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.container {
+  width: min(1240px, calc(100% - 24px));
+  margin: 18px auto 28px;
+}
+
+.tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 18px;
+  background: var(--surface);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(31, 51, 71, 0.08);
+}
+
+.tab {
+  background: transparent;
+  border: none;
+  padding: 14px 20px;
+  cursor: pointer;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--muted);
+  transition: all 0.2s ease;
+  border-bottom: 3px solid transparent;
+}
+
+.tab:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.tab.active {
+  background: var(--surface-soft);
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.panel {
+  background: var(--surface);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  padding: 22px;
+  margin-bottom: 18px;
+}
+
+.panel h2 {
+  margin: 0 0 18px;
+  color: var(--primary);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: var(--surface-soft);
+  border-radius: 12px;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.form-group input, .form-group select {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.98rem;
+}
+
+.form-group input:focus, .form-group select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+button {
+  border: none;
+  border-radius: 12px;
+  padding: 11px 16px;
+  cursor: pointer;
+  font-size: 0.98rem;
+  font-weight: 700;
+  transition: transform 0.15s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+.primary-btn {
+  background: var(--accent);
+  color: white;
+}
+
+.success-btn {
+  background: var(--success);
+  color: white;
+}
+
+.danger-btn {
+  background: var(--danger);
+  color: white;
+}
+
+.warning-btn {
+  background: var(--warning);
+  color: white;
+}
+
+.ghost-btn {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.table-container {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+}
+
+th {
+  background: #f7fbff;
+  padding: 12px;
+  text-align: right;
+  font-weight: 700;
+  color: var(--primary);
+  border-bottom: 2px solid var(--border);
+}
+
+td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+tr:hover {
+  background: #f7fbff;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.status-جديد {
+  background: rgba(39, 174, 96, 0.1);
+  color: var(--success);
+}
+
+.status-مستعمل {
+  background: rgba(217, 119, 6, 0.1);
+  color: var(--warning);
+}
+
+.status-خردة {
+  background: rgba(231, 76, 60, 0.1);
+  color: var(--danger);
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+  background-color: var(--surface);
+  margin: 5% auto;
+  padding: 24px;
+  border-radius: 16px;
+  width: min(600px, 90%);
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.close-btn {
+  color: var(--muted);
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.close-btn:hover {
+  color: var(--text);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.alert {
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-weight: 700;
+}
+
+.alert-success {
+  background: rgba(39, 174, 96, 0.1);
+  color: var(--success);
+  border: 1px solid rgba(39, 174, 96, 0.3);
+}
+
+.alert-danger {
+  background: rgba(231, 76, 60, 0.1);
+  color: var(--danger);
+  border: 1px solid rgba(231, 76, 60, 0.3);
+}
+
+.alert-info {
+  background: rgba(47, 137, 217, 0.1);
+  color: var(--accent);
+  border: 1px solid rgba(47, 137, 217, 0.3);
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="logo.png" alt="logo">
+    <h1>نظام إدارة المخزن والأصول</h1>
+  </div>
+  <div class="header-actions">
+    <button class="ghost-btn" onclick="window.location='dashboard.html'">عودة للداشبورد</button>
+    <button class="ghost-btn" id="logoutBtn">تسجيل خروج</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Tabs Navigation -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('inventory', event)">المخزن</button>
+    <button class="tab" onclick="switchTab('custody', event)">العهدة والتصفيات</button>
+    <button class="tab" onclick="switchTab('assets', event)">الجراج/الأصول</button>
+    <button class="tab" onclick="switchTab('reports', event)">التقارير</button>
+  </div>
+
+  <!-- Inventory Tab -->
+  <div id="inventory-tab" class="tab-content active">
+    <div class="panel">
+      <h2>إدارة المخزن</h2>
+      
+      <!-- Filters -->
+      <div class="filters">
+        <div class="form-group">
+          <label>البحث</label>
+          <input type="text" id="inventorySearch" placeholder="ابحث عن صنف...">
+        </div>
+        <div class="form-group">
+          <label>الفئة</label>
+          <select id="categoryFilter">
+            <option value="">جميع الفئات</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>الحالة</label>
+          <select id="statusFilter">
+            <option value="">جميع الحالات</option>
+          </select>
+        </div>
+      </div>
+      
+      <!-- Actions -->
+      <div style="display: flex; gap: 12px; margin-bottom: 20px;">
+        <button class="primary-btn" onclick="openItemModal()">إضافة صنف جديد</button>
+        <button class="success-btn" onclick="generateInventoryReport()">تقرير جرد</button>
+      </div>
+      
+      <!-- Inventory Table -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>اسم الصنف</th>
+              <th>الفئة</th>
+              <th>الوحدة</th>
+              <th>الكمية</th>
+              <th>سعر الوحدة</th>
+              <th>الموقع</th>
+              <th>الحالة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryTableBody">
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 40px;">
+                جاري تحميل البيانات...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custody Tab -->
+  <div id="custody-tab" class="tab-content">
+    <div class="panel">
+      <h2>العهدة والتصفيات</h2>
+      
+      <!-- Actions -->
+      <div style="display: flex; gap: 12px; margin-bottom: 20px;">
+        <button class="primary-btn" onclick="openCustodyModal()">إنشاء عهدة جديدة</button>
+        <button class="warning-btn" onclick="openSettlementModal()">تصفية عهدة</button>
+      </div>
+      
+      <!-- Custody Table -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم العهدة</th>
+              <th>الموظف</th>
+              <th>التاريخ</th>
+              <th>المبلغ الإجمالي</th>
+              <th>الحالة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="custodyTableBody">
+            <tr>
+              <td colspan="6" style="text-align: center; padding: 40px;">
+                جاري تحميل البيانات...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assets Tab -->
+  <div id="assets-tab" class="tab-content">
+    <div class="panel">
+      <h2>الجراج/الأصول</h2>
+      
+      <!-- Actions -->
+      <div style="display: flex; gap: 12px; margin-bottom: 20px;">
+        <button class="primary-btn" onclick="openAssetModal()">إضافة أصل جديد</button>
+      </div>
+      
+      <!-- Assets Table -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>النوع</th>
+              <th>رقم اللوحة</th>
+              <th>العداد الحالي</th>
+              <th>السائق</th>
+              <th>الحالة</th>
+              <th>القيمة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="assetsTableBody">
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 40px;">
+                جاري تحميل البيانات...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reports Tab -->
+  <div id="reports-tab" class="tab-content">
+    <div class="panel">
+      <h2>التقارير</h2>
+      
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+        <div class="panel" style="text-align: center;">
+          <h3>تقرير جرد المخزون</h3>
+          <p>تقرير شامل بجميع الأصناف والكميات والقيم</p>
+          <button class="primary-btn" onclick="generateInventoryReport()">إنشاء التقرير</button>
+        </div>
+        
+        <div class="panel" style="text-align: center;">
+          <h3>تقرير العهد</h3>
+          <p>تقرير بجميع العهد المفتوحة والمصفية</p>
+          <button class="success-btn" onclick="generateCustodyReport()">إنشاء التقرير</button>
+        </div>
+        
+        <div class="panel" style="text-align: center;">
+          <h3>تقرير الأصول</h3>
+          <p>تقرير بجميع الأصول وقيمتها وحالتها</p>
+          <button class="warning-btn" onclick="generateAssetsReport()">إنشاء التقرير</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Item Modal -->
+<div id="itemModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeItemModal()">&times;</span>
+    <h2 id="itemModalTitle">إضافة صنف جديد</h2>
+    <form id="itemForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>اسم الصنف *</label>
+          <input type="text" id="itemName" required>
+        </div>
+        <div class="form-group">
+          <label>الفئة *</label>
+          <select id="itemCategory" required>
+            <option value="">اختر الفئة</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>الوحدة *</label>
+          <select id="itemUnit" required>
+            <option value="">اختر الوحدة</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>الكمية *</label>
+          <input type="number" id="itemQuantity" min="0" required>
+        </div>
+        <div class="form-group">
+          <label>سعر الوحدة *</label>
+          <input type="number" id="itemUnitPrice" min="0" step="0.01" required>
+        </div>
+        <div class="form-group">
+          <label>الموقع</label>
+          <select id="itemLocation">
+            <option value="">اختر الموقع</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>الحالة *</label>
+          <select id="itemStatus" required>
+            <option value="">اختر الحالة</option>
+          </select>
+        </div>
+      </div>
+      <div style="display: flex; gap: 12px; justify-content: center;">
+        <button type="button" class="ghost-btn" onclick="closeItemModal()">إلغاء</button>
+        <button type="submit" class="primary-btn">حفظ الصنف</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Custody Modal -->
+<div id="custodyModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeCustodyModal()">&times;</span>
+    <h2>إنشاء عهدة جديدة</h2>
+    <form id="custodyForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>اسم الموظف *</label>
+          <input type="text" id="custodyEmployeeName" required>
+        </div>
+        <div class="form-group">
+          <label>التاريخ *</label>
+          <input type="date" id="custodyDate" required>
+        </div>
+        <div class="form-group">
+          <label>المبلغ الإجمالي *</label>
+          <input type="number" id="custodyTotalAmount" min="0" step="0.01" required>
+        </div>
+        <div class="form-group">
+          <label>البند المحاسبي *</label>
+          <select id="custodyAccountingItem" required>
+            <option value="">اختر البند</option>
+          </select>
+        </div>
+      </div>
+      <div style="display: flex; gap: 12px; justify-content: center;">
+        <button type="button" class="ghost-btn" onclick="closeCustodyModal()">إلغاء</button>
+        <button type="submit" class="primary-btn">إنشاء عهدة</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Settlement Modal -->
+<div id="settlementModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeSettlementModal()">&times;</span>
+    <h2>تصفية عهدة</h2>
+    <form id="settlementForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>اختر العهدة *</label>
+          <select id="settlementCustodyId" required>
+            <option value="">اختر العهدة</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>البند المحاسبي *</label>
+          <select id="settlementAccountingItem" required>
+            <option value="">اختر البند</option>
+          </select>
+        </div>
+      </div>
+      
+      <!-- Items for Settlement -->
+      <h3>الأصناف المصروفة</h3>
+      <div id="settlementItems">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>الصنف</label>
+            <select id="settlementItemSelect">
+              <option value="">اختر الصنف</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>الكمية</label>
+            <input type="number" id="settlementItemQuantity" min="0">
+          </div>
+          <div class="form-group">
+            <label>السعر</label>
+            <input type="number" id="settlementItemPrice" min="0" step="0.01">
+          </div>
+        </div>
+        <button type="button" class="success-btn" onclick="addSettlementItem()">إضافة بند</button>
+      </div>
+      
+      <div style="display: flex; gap: 12px; justify-content: center;">
+        <button type="button" class="ghost-btn" onclick="closeSettlementModal()">إلغاء</button>
+        <button type="submit" class="primary-btn">تصفية العهدة</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Asset Modal -->
+<div id="assetModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeAssetModal()">&times;</span>
+    <h2 id="assetModalTitle">إضافة أصل جديد</h2>
+    <form id="assetForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>النوع *</label>
+          <select id="assetType" required>
+            <option value="">اختر النوع</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>رقم اللوحة</label>
+          <input type="text" id="assetPlateNumber">
+        </div>
+        <div class="form-group">
+          <label>العداد الحالي</label>
+          <input type="number" id="assetCurrentCounter" min="0">
+        </div>
+        <div class="form-group">
+          <label>السائق</label>
+          <input type="text" id="assetDriver">
+        </div>
+        <div class="form-group">
+          <label>الحالة *</label>
+          <select id="assetStatus" required>
+            <option value="">اختر الحالة</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>القيمة</label>
+          <input type="number" id="assetValue" min="0" step="0.01">
+        </div>
+      </div>
+      <div style="display: flex; gap: 12px; justify-content: center;">
+        <button type="button" class="ghost-btn" onclick="closeAssetModal()">إلغاء</button>
+        <button type="submit" class="primary-btn">حفظ الأصل</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="alerts"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  setDoc,
+  query,
+  where,
+  orderBy,
+  limit,
+  runTransaction,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyARqSgfh78TqFQ2hhZaAtUaVQFqlPuRM3w",
+  authDomain: "trialsafaprices2026.firebaseapp.com",
+  projectId: "trialsafaprices2026",
+  storageBucket: "trialsafaprices2026.appspot.com",
+  messagingSenderId: "177091434445",
+  appId: "1:177091434445:web:568b6ae3ba270a21d4d684"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// Global variables
+let currentUser = null;
+let currentEditingItem = null;
+let currentEditingAsset = null;
+let settlementItems = [];
+
+// Check authentication
+onAuthStateChanged(auth, user => {
+  if (!user) {
+    window.location.href = "index.html";
+    return;
+  }
+  currentUser = user;
+  initializeInventorySystem();
+});
+
+// Initialize inventory system
+function initializeInventorySystem() {
+  console.log('Initializing inventory system...');
+  setupEventListeners();
+  loadInventory();
+  loadCustody();
+  loadAssets();
+  loadLookups();
+}
+
+// Tab switching
+function switchTab(tabName, event) {
+  // Hide all tabs
+  document.querySelectorAll('.tab-content').forEach(tab => {
+    tab.style.display = 'none';
+  });
+  
+  // Remove active class from all tabs
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.classList.remove('active');
+  });
+  
+  // Show selected tab
+  document.getElementById(`${tabName}-tab`).style.display = 'block';
+  
+  // Add active class to clicked tab
+  if (event && event.target) {
+    event.target.classList.add('active');
+  }
+}
+
+// Setup event listeners
+function setupEventListeners() {
+  // Item form
+  document.getElementById('itemForm').addEventListener('submit', handleItemSubmit);
+  
+  // Custody form
+  document.getElementById('custodyForm').addEventListener('submit', handleCustodySubmit);
+  
+  // Settlement form
+  document.getElementById('settlementForm').addEventListener('submit', handleSettlementSubmit);
+  
+  // Asset form
+  document.getElementById('assetForm').addEventListener('submit', handleAssetSubmit);
+  
+  // Search and filters
+  document.getElementById('inventorySearch').addEventListener('input', filterInventory);
+  document.getElementById('categoryFilter').addEventListener('change', filterInventory);
+  document.getElementById('statusFilter').addEventListener('change', filterInventory);
+  
+  // Logout
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    await signOut(auth);
+    window.location.href = "index.html";
+  });
+}
+
+// Load inventory items
+async function loadInventory() {
+  try {
+    console.log('Loading inventory from Firestore...');
+    const querySnapshot = await getDocs(collection(db, 'Items'));
+    const items = [];
+    querySnapshot.forEach((doc) => {
+      items.push({ id: doc.id, ...doc.data() });
+    });
+    
+    console.log('Loaded items:', items);
+    displayInventory(items);
+    updateLookups(items);
+    
+    // If no items exist, show initialization option
+    if (items.length === 0) {
+      showInitializationOption();
+    }
+  } catch (error) {
+    console.error('Error loading inventory:', error);
+    showAlert('Error loading inventory: ' + error.message, 'danger');
+    // Show initialization option on error
+    showInitializationOption();
+  }
+}
+
+// Show initialization option when no data exists
+function showInitializationOption() {
+  const tbody = document.getElementById('inventoryTableBody');
+  tbody.innerHTML = `
+    <tr>
+      <td colspan="8" class="empty-state">
+        <p>لا توجد أصناف</p>
+        <button class="primary-btn" onclick="initializeSampleData()">Initialize Sample Data</button>
+        <button class="success-btn" onclick="window.open('init-inventory-assets-data.js', '_blank')">Open Data Setup</button>
+      </td>
+    </tr>
+  `;
+}
+
+// Initialize sample data for testing
+async function initializeSampleData() {
+  try {
+    showAlert('Initializing sample data...', 'success');
+    
+    const sampleItems = [
+      {
+        name: "Sample Item 1",
+        categoryId: "sample",
+        unit: "piece",
+        quantity: 10,
+        unitPrice: 50.00,
+        location: "Main Store",
+        status: "new",
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      },
+      {
+        name: "Sample Item 2",
+        categoryId: "sample",
+        unit: "piece",
+        quantity: 20,
+        unitPrice: 75.00,
+        location: "Main Store",
+        status: "new",
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      }
+    ];
+    
+    for (const item of sampleItems) {
+      await addDoc(collection(db, 'Items'), item);
+    }
+    
+    showAlert('Sample data initialized successfully!', 'success');
+    loadInventory(); // Reload the data
+  } catch (error) {
+    console.error('Error initializing sample data:', error);
+    showAlert('Error initializing sample data: ' + error.message, 'danger');
+  }
+}
+
+// Display inventory items
+function displayInventory(items) {
+  const tbody = document.getElementById('inventoryTableBody');
+  
+  if (items.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-state">لا توجد أصناف</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = items.map(item => `
+    <tr>
+      <td>${item.name}</td>
+      <td>${item.categoryId}</td>
+      <td>${item.unit}</td>
+      <td>${item.quantity}</td>
+      <td>${item.unitPrice?.toFixed(2) || '0.00'}</td>
+      <td>${item.location || '-'}</td>
+      <td><span class="status-badge status-${item.status}">${item.status}</span></td>
+      <td>
+        <button class="primary-btn" onclick="editItem('${item.id}')">تعديل</button>
+        <button class="danger-btn" onclick="deleteItem('${item.id}')">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// Load custody
+async function loadCustody() {
+  try {
+    const querySnapshot = await getDocs(collection(db, 'Custody'));
+    const custody = [];
+    querySnapshot.forEach((doc) => {
+      custody.push({ id: doc.id, ...doc.data() });
+    });
+    displayCustody(custody);
+  } catch (error) {
+    console.error('Error loading custody:', error);
+    showAlert('Error loading custody: ' + error.message, 'danger');
+  }
+}
+
+// Display custody
+function displayCustody(custody) {
+  const tbody = document.getElementById('custodyTableBody');
+  
+  if (custody.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">لا توجد عهد</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = custody.map(item => `
+    <tr>
+      <td>${item.custodyId}</td>
+      <td>${item.employeeName}</td>
+      <td>${item.date}</td>
+      <td>${item.totalAmount?.toFixed(2) || '0.00'}</td>
+      <td>${item.status}</td>
+      <td>
+        <button class="warning-btn" onclick="settleCustody('${item.id}')">تصفية</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// Load assets
+async function loadAssets() {
+  try {
+    const querySnapshot = await getDocs(collection(db, 'Assets'));
+    const assets = [];
+    querySnapshot.forEach((doc) => {
+      assets.push({ id: doc.id, ...doc.data() });
+    });
+    displayAssets(assets);
+  } catch (error) {
+    console.error('Error loading assets:', error);
+    showAlert('Error loading assets: ' + error.message, 'danger');
+  }
+}
+
+// Display assets
+function displayAssets(assets) {
+  const tbody = document.getElementById('assetsTableBody');
+  
+  if (assets.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-state">لا توجد أصول</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = assets.map(asset => `
+    <tr>
+      <td>${asset.type}</td>
+      <td>${asset.plateNumber || '-'}</td>
+      <td>${asset.currentCounter || 0}</td>
+      <td>${asset.driver || '-'}</td>
+      <td>${asset.status}</td>
+      <td>${asset.value?.toFixed(2) || '0.00'}</td>
+      <td>
+        <button class="primary-btn" onclick="editAsset('${asset.id}')">تعديل</button>
+        <button class="danger-btn" onclick="deleteAsset('${asset.id}')">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// Load lookups
+async function loadLookups() {
+  try {
+    const docSnap = await getDoc(doc(db, 'Lookups', 'categories'));
+    if (docSnap.exists()) {
+      const categories = docSnap.data().items || [];
+      populateCategorySelect(categories);
+    }
+  } catch (error) {
+    console.error('Error loading lookups:', error);
+  }
+}
+
+// Populate category select
+function populateCategorySelect(categories) {
+  const categorySelect = document.getElementById('itemCategory');
+  categorySelect.innerHTML = '<option value="">اختر الفئة</option>';
+  categories.forEach(category => {
+    categorySelect.innerHTML += `<option value="${category}">${category}</option>`;
+  });
+}
+
+// Update lookups
+function updateLookups(items) {
+  const categories = [...new Set(items.map(item => item.categoryId))];
+  populateCategorySelect(categories);
+}
+
+// Modal functions
+function openItemModal() {
+  currentEditingItem = null;
+  document.getElementById('itemModalTitle').textContent = 'إضافة صنف جديد';
+  document.getElementById('itemForm').reset();
+  document.getElementById('itemModal').style.display = 'block';
+}
+
+function closeItemModal() {
+  document.getElementById('itemModal').style.display = 'none';
+}
+
+function openCustodyModal() {
+  document.getElementById('custodyForm').reset();
+  document.getElementById('custodyModal').style.display = 'block';
+}
+
+function closeCustodyModal() {
+  document.getElementById('custodyModal').style.display = 'none';
+}
+
+function openSettlementModal() {
+  settlementItems = [];
+  document.getElementById('settlementForm').reset();
+  document.getElementById('settlementModal').style.display = 'block';
+}
+
+function closeSettlementModal() {
+  document.getElementById('settlementModal').style.display = 'none';
+}
+
+function openAssetModal() {
+  currentEditingAsset = null;
+  document.getElementById('assetModalTitle').textContent = 'إضافة أصل جديد';
+  document.getElementById('assetForm').reset();
+  document.getElementById('assetModal').style.display = 'block';
+}
+
+function closeAssetModal() {
+  document.getElementById('assetModal').style.display = 'none';
+}
+
+// Report functions
+function generateInventoryReport() {
+  showAlert('جاري إنشاء تقرير المخزون...', 'success');
+  // Implementation for inventory report
+}
+
+function generateCustodyReport() {
+  showAlert('جاري إنشاء تقرير العهد...', 'success');
+  // Implementation for custody report
+}
+
+function generateAssetsReport() {
+  showAlert('جاري إنشاء تقرير الأصول...', 'success');
+  // Implementation for assets report
+}
+
+// Utility functions
+function generateCustodyId() {
+  return 'CUST-' + Date.now();
+}
+
+function generateCashId() {
+  return 'CASH-' + Date.now();
+}
+
+function generateAssetId() {
+  return 'ASSET-' + Date.now();
+}
+
+// Show alert function
+function showAlert(message, type) {
+  const alertsContainer = document.getElementById('alerts');
+  const alert = document.createElement('div');
+  alert.className = `alert alert-${type}`;
+  alert.textContent = message;
+  alertsContainer.appendChild(alert);
+  
+  setTimeout(() => {
+    alert.remove();
+  }, 5000);
+}
+
+// Filter inventory
+function filterInventory() {
+  // Implementation for filtering
+}
+
+// Handle item submit
+async function handleItemSubmit(e) {
+  e.preventDefault();
+  // Implementation for item submission
+}
+
+// Handle custody submit
+async function handleCustodySubmit(e) {
+  e.preventDefault();
+  // Implementation for custody submission
+}
+
+// Handle settlement submit
+async function handleSettlementSubmit(e) {
+  e.preventDefault();
+  // Implementation for settlement submission
+}
+
+// Handle asset submit
+async function handleAssetSubmit(e) {
+  e.preventDefault();
+  // Implementation for asset submission
+}
+
+// Edit item
+async function editItem(itemId) {
+  try {
+    const itemDoc = doc(db, 'Items', itemId);
+    const itemSnap = await getDoc(itemDoc);
+    
+    if (itemSnap.exists()) {
+      const itemData = itemSnap.data();
+      currentEditingItem = itemId;
+      
+      // Populate form
+      document.getElementById('itemModalTitle').textContent = 'تعديل الصنف';
+      document.getElementById('itemName').value = itemData.name;
+      document.getElementById('itemCategory').value = itemData.categoryId;
+      document.getElementById('itemUnit').value = itemData.unit;
+      document.getElementById('itemQuantity').value = itemData.quantity;
+      document.getElementById('itemUnitPrice').value = itemData.unitPrice;
+      document.getElementById('itemLocation').value = itemData.location || '';
+      document.getElementById('itemStatus').value = itemData.status;
+      
+      // Open modal
+      document.getElementById('itemModal').style.display = 'block';
+    }
+  } catch (error) {
+    console.error('Error loading item for edit:', error);
+    showAlert('Error loading item data', 'danger');
+  }
+}
+
+// Delete item
+async function deleteItem(itemId) {
+  if (confirm('هل أنت متأكد من حذف هذا الصنف؟')) {
+    try {
+      await deleteDoc(doc(db, 'Items', itemId));
+      showAlert('تم حذف الصنف بنجاح', 'success');
+      loadInventory();
+    } catch (error) {
+      console.error('Error deleting item:', error);
+      showAlert('Error deleting item', 'danger');
+    }
+  }
+}
+
+// Settle custody
+function settleCustody(custodyId) {
+  document.getElementById('settlementCustodyId').value = custodyId;
+  openSettlementModal();
+}
+
+// Add settlement item
+function addSettlementItem() {
+  // Implementation for adding settlement items
+}
+</script>
+</body>
+</html>
